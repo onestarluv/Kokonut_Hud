@@ -175,7 +175,7 @@ object CommandManager : BetterHudManager {
                 .permission("betterhud.turn")
                 .executes(object : CommandListener {
                     //Turn on
-                    private val on_no_target = library.registerKey(CommandMessage("betterhud.turn.on.message.no_target", Component.text("대상 플레이어를 지정해 주세요.")))
+                    private val on_no_target = library.registerKey(CommandMessage("betterhud.turn.on.message.no_target", Component.text("대상 플레이어를 지정해 주십시오.")))
                     private val on_success = library.registerKey(CommandMessage("betterhud.turn.on.message.success", Component.text("HUD를 켰습니다.")))
                     @Command
                     @Description(key = "betterhud.turn.on.description", defaultValue = "HUD를 켭니다.")
@@ -193,7 +193,7 @@ object CommandManager : BetterHudManager {
                     //Turn on
 
                     //Turn off
-                    private val off_no_target = library.registerKey(CommandMessage("betterhud.turn.off.message.no_target", Component.text("대상 플레이어를 지정해 주세요.")))
+                    private val off_no_target = library.registerKey(CommandMessage("betterhud.turn.off.message.no_target", Component.text("대상 플레이어를 지정해 주십시오.")))
                     private val off_success = library.registerKey(CommandMessage("betterhud.turn.off.message.success", Component.text("HUD를 껐습니다.")))
                     @Command
                     @Description(key = "betterhud.turn.off.description", defaultValue = "HUD를 끕니다.")
