@@ -12,37 +12,46 @@
                   <project path="$PROJECT_DIR$/buildSrc" />
                 </projects>
               </build>
+              <build path="$PROJECT_DIR$/../core" name="kokonut">
+                <projects>
+                  <project path="$PROJECT_DIR$/../core" />
+                  <project path="$PROJECT_DIR$/../core/Kokonut-Accessories" />
+                  <project path="$PROJECT_DIR$/../core/Kokonut-Core" />
+                  <project path="$PROJECT_DIR$/../core/Kokonut-Enchants" />
+                  <project path="$PROJECT_DIR$/../core/Kokonut-Farming" />
+                  <project path="$PROJECT_DIR$/../core/Kokonut-Fishing" />
+                  <project path="$PROJECT_DIR$/../core/Kokonut-Mail" />
+                  <project path="$PROJECT_DIR$/../core/Kokonut-velocity" />
+                  <project path="$PROJECT_DIR$/../core/kokonut_talk" />
+                </projects>
+              </build>
             </builds>
           </compositeBuild>
         </compositeConfiguration>
         <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="gradleJvm" value="graalvm-jdk-25" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/api" />
             <option value="$PROJECT_DIR$/api/bukkit-api" />
-            <option value="$PROJECT_DIR$/api/mod-api" />
-            <option value="$PROJECT_DIR$/api/velocity-api" />
-            <option value="$PROJECT_DIR$/bedrock" />
-            <option value="$PROJECT_DIR$/bedrock/floodgate" />
-            <option value="$PROJECT_DIR$/bedrock/geyser" />
             <option value="$PROJECT_DIR$/bootstrap" />
             <option value="$PROJECT_DIR$/bootstrap/bukkit" />
-            <option value="$PROJECT_DIR$/bootstrap/fabric" />
-            <option value="$PROJECT_DIR$/bootstrap/velocity" />
             <option value="$PROJECT_DIR$/buildSrc" />
             <option value="$PROJECT_DIR$/dist" />
             <option value="$PROJECT_DIR$/nms" />
-            <option value="$PROJECT_DIR$/nms/v1_21_R3" />
-            <option value="$PROJECT_DIR$/nms/v1_21_R4" />
-            <option value="$PROJECT_DIR$/nms/v1_21_R5" />
-            <option value="$PROJECT_DIR$/nms/v1_21_R6" />
-            <option value="$PROJECT_DIR$/nms/v1_21_R7" />
-            <option value="$PROJECT_DIR$/nms/v26_R1" />
             <option value="$PROJECT_DIR$/nms/v26_R2" />
             <option value="$PROJECT_DIR$/scheduler" />
-            <option value="$PROJECT_DIR$/scheduler/paper" />
             <option value="$PROJECT_DIR$/scheduler/standard" />
+            <option value="$PROJECT_DIR$/../core" />
+            <option value="$PROJECT_DIR$/../core/Kokonut-Accessories" />
+            <option value="$PROJECT_DIR$/../core/Kokonut-Core" />
+            <option value="$PROJECT_DIR$/../core/Kokonut-Enchants" />
+            <option value="$PROJECT_DIR$/../core/Kokonut-Farming" />
+            <option value="$PROJECT_DIR$/../core/Kokonut-Fishing" />
+            <option value="$PROJECT_DIR$/../core/Kokonut-Mail" />
+            <option value="$PROJECT_DIR$/../core/Kokonut-velocity" />
+            <option value="$PROJECT_DIR$/../core/kokonut_talk" />
           </set>
         </option>
         <option name="resolveExternalAnnotations" value="true" />
