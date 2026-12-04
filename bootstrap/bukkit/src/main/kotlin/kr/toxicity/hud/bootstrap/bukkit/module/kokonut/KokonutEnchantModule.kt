@@ -23,6 +23,8 @@ import java.util.function.Function
  * [enchant_leap_slot]: 도약 칸 자리. 0 = 핫바 오른쪽 첫 칸, 1 = 주 손 스킬 칸(자르반 또는 다중 투척) 옆,
  * 2 = 영기 게이지 + 다중 투척 칸 옆.
  *
+ * Kokonut_UI 설정 → "스킬 HUD 표시"를 끈 플레이어(`kokonut_ui.skill_hud_off` 메타데이터)는 값이 없는 것으로 친다.
+ *
  * 메타데이터는 메인 스레드에서 5틱마다 캐시로 옮기고, 렌더링은 캐시만 읽는다.
  */
 class KokonutEnchantModule : BukkitModule {
@@ -68,6 +70,11 @@ object EnchantSkillCache {
     const val LEAP_KEY = "kokonut_enchant_leap"
     const val RUSH_KEY = "kokonut_enchant_rush"
 
+    /** Kokonut_UI `PlayerSettings.Setting.SKILL_HUD` 를 끈 동안 달려 있는 메타데이터. 도약·자르반·다중 투척 칸을 숨긴다. */
+    const val HUD_OFF_KEY = "kokonut_ui.skill_hud_off"
+
+    fun hidden(player: org.bukkit.entity.Player): Boolean = player.hasMetadata(HUD_OFF_KEY)
+
     data class Value(val remaining: Double, val total: Double) {
         val state: Int get() = if (remaining > 0) 1 else 0
         val ratio: Double get() = if (total <= 0) 0.0 else (remaining * 100.0 / total).coerceIn(0.0, 100.0)
@@ -98,7 +105,7 @@ object EnchantSkillCache {
     }
 
     private fun read(player: org.bukkit.entity.Player, key: String, values: MutableMap<UUID, Value>) {
-        val raw = player.getMetadata(key).firstOrNull()?.value() as? DoubleArray
+        val raw = if (hidden(player)) null else player.getMetadata(key).firstOrNull()?.value() as? DoubleArray
         if (raw == null || raw.size < 2) values.remove(player.uniqueId)
         else values[player.uniqueId] = Value(raw[0].coerceAtLeast(0.0), raw[1].coerceAtLeast(0.0))
     }

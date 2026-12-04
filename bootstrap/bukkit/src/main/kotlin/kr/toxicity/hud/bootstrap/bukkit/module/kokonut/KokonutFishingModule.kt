@@ -21,6 +21,8 @@ import java.util.function.Function
  * [fishing_multicast_visible](0/1), [fishing_multicast_state](0 사용 가능, 1 쿨타임, 2 예약됨),
  * [fishing_multicast_cooldown](남은 초), [fishing_multicast_ratio](남은 비율 0~100), [fishing_multicast_time](1분 이상 "13m", 미만 "23s", 올림. 쿨타임 아니면 빈 문자열).
  *
+ * Kokonut_UI 설정에서 스킬 HUD 표시를 끄면(`kokonut_ui.skill_hud_off`) 다중 투척 칸은 숨기고 영기 게이지는 남긴다.
+ *
  * 메타데이터는 메인 스레드에서 5틱마다 캐시로 옮기고, 렌더링은 캐시만 읽는다.
  */
 class KokonutFishingModule : BukkitModule {
@@ -97,7 +99,8 @@ object FishingMultiCastCache {
         val online = HashSet<UUID>()
         for (player in Bukkit.getOnlinePlayers()) {
             online += player.uniqueId
-            val raw = player.getMetadata(KEY).firstOrNull()?.value() as? DoubleArray
+            // 스킬 HUD 표시를 끈 플레이어는 다중 투척 칸을 숨긴다 (영기 게이지는 그대로)
+            val raw = if (EnchantSkillCache.hidden(player)) null else player.getMetadata(KEY).firstOrNull()?.value() as? DoubleArray
             if (raw == null || raw.size < 3) values.remove(player.uniqueId)
             else values[player.uniqueId] = Value(raw[0].coerceAtLeast(0.0), raw[1].coerceAtLeast(0.0), raw[2] > 0)
         }
