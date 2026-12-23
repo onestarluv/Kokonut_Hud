@@ -6,7 +6,7 @@ currency_hud:
         x: 0
         y: 0
       pixel:
-        x: 4
+        x: 0
         y: 4
 location_hud:
   layouts:
@@ -85,3 +85,14 @@ enchant_skill_hud:
       pixel:
         x: 136
         y: -21
+# 공지 배너: 위치 배너(y 12% + 최대 34px) 바로 아래라 겹치지 않습니다.
+notice_hud:
+  layouts:
+    1:
+      name: notice_banner
+      gui:
+        x: 50
+        y: 12
+      pixel:
+        x: 0
+        y: 38

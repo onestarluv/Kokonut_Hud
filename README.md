@@ -5,13 +5,12 @@
 
 ## 표시 내용
 
-기본 HUD `currency_hud`가 화면 왼쪽 위에 **실버·골드·코코넛** 칩을 한 줄로 표시합니다. 칩은 CoreUi 메뉴(도감·메인 메뉴·우편함)와 같은 가죽 테두리·양피지 바탕이며 원본 크기(scale 1.0)로 그려 픽셀이 고르게 보입니다. 칩은 9px 미니 아이콘(`art/icons/*_mini.png`)에 맞춰 높이 13px이며, 폭은 실버 77×13(999,999.99까지), 골드·코코넛 51×13(9,999까지)입니다. 칩 사이 여백은 4px이며, 숫자는 아이콘 칸 뒤 x+15부터 갈무리11에서 만든 7px 숫자로 `#3B2A1A` 색상으로 그립니다. 실버는 소수점 최대 두 자리 표시를 유지합니다.
+기본 HUD `currency_hud`가 화면 왼쪽 위에 **실버·골드·코코넛** 잔액을 틀 없는 어두운 띠 한 줄(190×15)로 표시합니다. 띠는 화면 왼쪽 끝에 붙고(왼쪽 2px 하늘색 선) 오른쪽으로 갈수록 옅어집니다. 아이콘은 9px 미니 아이콘(`art/icons/*_mini.png`), 숫자는 갈무리11에서 만든 7px 흰색 숫자에 오른쪽 아래 1px 그림자(`outline: "FF15181C"`, 그림자 색 ARGB)입니다. 원본 크기(scale 1.0)로 그려 픽셀이 고르게 보입니다. 실버 999,999.99, 골드·코코넛 9,999까지 옆 아이콘과 겹치지 않으며, 실버는 소수점 최대 두 자리까지 표시합니다.
 
-- 칩 아이콘 원본: `art/icons/{silver,gold,kokonut}_mini.png`(9×9, `D:\kokonut\resource`의 미니 아이콘). 16×16 원본 `art/icons/{silver,gold,kokonut}.png`는 Nexo 아이템 `icon_*`와 같은 그림
-- 칩 생성: `java tools/HudChips.java art/icons common-resources/default/assets/currency common-resources/default/fonts/galmuri11.ttf` → `chip_*.png`, `balance.png`
+- 아이콘 원본: `art/icons/{silver,gold,kokonut}_mini.png`(9×9, `D:\kokonut\resource`의 미니 아이콘). 16×16 원본 `art/icons/{silver,gold,kokonut}.png`는 Nexo 아이템 `icon_*`와 같은 그림
+- 띠 생성: `java tools/HudChips.java art/icons common-resources/default/assets/currency common-resources/default/fonts/galmuri11.ttf` → `bar.png`(띠 + 아이콘), `balance.png`(숫자)
 
 - 설정: `common-resources/config.yml`, HUD·레이아웃·이미지: `common-resources/default`
-- 잔액 글씨는 `outline: false`로 그림자를 끕니다.
 - 내장 리소스만 읽습니다. 바꾸려면 소스를 수정하고 다시 빌드합니다.
 - 플레이스홀더: `[currency_silver]`, `[currency_gold]`, `[currency_kokonut]`
   - 렌더링은 캐시만 읽고, 2초마다 별도 스레드에서 Core `CurrencyUtil`로 다시 조회합니다.
@@ -19,7 +18,7 @@
 
 ### 위치 배너 (`location_hud`)
 
-화면 위쪽 가운데(gui x 50, y 12)에 리본 모양 배너를 4초 동안 표시합니다. 재화 칩과 같은 가죽 테두리·양피지 바탕에 금색 장식을 붙였습니다.
+화면 위쪽 가운데(gui x 50, y 12)에 리본 모양 배너를 4초 동안 표시합니다. 가죽 테두리·양피지 바탕에 금색 장식을 붙였습니다.
 
 - **영역**: Kokonut_Guard의 모든 영역은 들어설 때 이름을 한 줄 배너로 표시합니다(`__global__` 제외, 겹치면 우선순위가 가장 높은 영역). 어느 월드든 동작하며 야생 표시보다 우선합니다.
   이름은 영역의 `kokonut-hud` 플래그 값이며, 플래그가 없으면 영역 ID를 그대로 씁니다. 값이 `none` 또는 `숨김`이면 그 영역은 표시하지 않습니다.
@@ -31,6 +30,17 @@
 - 한국어 이름: `LocationNames.kt`. 목록에 없는 데이터팩 키는 경로를 띄어쓰기로 바꿔 표시합니다. 묻힌 보물·네더 화석은 표시하지 않습니다.
 - 플레이스홀더: `[location_title]`, `[location_subtitle]`, `[location_lines]`(0 숨김 · 1 한 줄 · 2 두 줄)
 - 배너 생성: `java tools/HudLocationBanner.java common-resources/default/assets/location` → `banner.png`(176×20), `banner_tall.png`(176×34)
+
+### 공지 배너 (`notice_hud`)
+
+Core의 `/g 공지`·`/g 경고`를 화면 위쪽 가운데(위치 배너 바로 아래, gui y 12 / pixel y 38)에 5~10초 동안 표시합니다. 채팅 공지도 그대로 나갑니다. 미리보기: `notice-preview.png`(게임 화면이 아닌 합성 그림)
+
+- 연결: Core가 서버마다 `NoticeBroadcastEvent`(종류, 태그를 뺀 글)를 부르고 `KokonutNoticeModule`이 받습니다. `/g 시스템`과 `NoticeUtil.publishSystem`은 자주 오므로 채팅에만 표시합니다.
+- 공지는 주황, 경고는 빨강입니다. 본문은 최대 3줄이고 넘치면 `…`로 끝냅니다. `\n`으로 줄을 바꿀 수 있고, 글꼴에 없는 이모지·한자는 뺍니다.
+- 여러 개가 오면 차례로 보여 줍니다(최대 5개 대기).
+- 글꼴 `notice_font`: 채팅과 같은 갈무리 7.5. BetterHud의 TTF 방식은 이 크기에서 칸이 10.5px라 흐려져 비트맵으로 굽습니다. 생성: `py tools/notice_font.py`(글꼴·폭 표 `notice-widths.properties`), `py tools/notice_panel.py`(바탕 9장)
+- 플레이스홀더: `[notice_type]`(0 없음 · 1 공지 · 2 경고), `[notice_panel]`(줄 수 × 10 + 폭 단계), `[notice_title]`, `[notice_line1]`~`[notice_line3]`
+- 기본 HUD 목록에 추가했습니다. 이미 접속 기록이 있는 플레이어에게 안 보이면 `/hud hud add all notice_hud`.
 
 ### 영기 축적 게이지 (`fishing_aura_hud`)
 

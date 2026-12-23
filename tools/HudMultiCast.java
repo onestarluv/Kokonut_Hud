@@ -6,7 +6,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 
 /**
- * 다중 투척 스킬 칸(핫바 왼쪽). 재화 칩·영기 게이지와 같은 가죽 테두리.
+ * 다중 투척 스킬 칸(핫바 왼쪽). 영기 게이지와 같은 가죽 테두리.
  *
  * java tools/HudMultiCast.java common-resources/default/assets/fishing common-resources/default/fonts/galmuri11.ttf
  * -> multicast_frame.png    (20 x 20): 1px 외곽 + 1px 가죽 테두리, 안쪽 16x16 아이콘 칸(x 2, y 2)

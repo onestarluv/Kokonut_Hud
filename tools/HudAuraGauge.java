@@ -3,7 +3,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 
 /**
- * 영기 축적 세로 게이지(핫바 오른쪽). 재화 칩과 같은 가죽 테두리·양피지 바탕, 폭 13px.
+ * 영기 축적 세로 게이지(핫바 오른쪽). 가죽 테두리·양피지 바탕, 폭 13px.
  *
  * java tools/HudAuraGauge.java common-resources/default/assets/fishing
  * -> aura_frame.png (13 x 52): 위쪽 9x9 기포 아이콘 칸 + 구분선 + 세로 홈(x 3..9, y 15..49)

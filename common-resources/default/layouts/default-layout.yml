@@ -1,24 +1,12 @@
-# 실버 · 골드 · 코코넛 칩을 화면 왼쪽 위에 한 줄로 표시합니다.
-# 칩은 원본 크기(scale 1.0)로 그려 픽셀이 고르게 보입니다. 9px 미니 아이콘에 맞춰 높이 13px, 실버 77x13(999,999.99까지),
-# 골드·코코넛 51x13(9,999까지). 칩 사이 여백 4px: 실버 0, 골드 81, 코코넛 136.
-# 숫자는 아이콘 칸 뒤 x+15부터 그립니다. 7px 숫자와 쉼표 꼬리는 칩의 y=3..10에 들어갑니다.
-# 글자색은 CoreUi 메뉴 본문과 같은 #3B2A1A, 그림자 없음.
+# 재화 띠: 틀 없이 어두운 띠 한 줄(190x15)에 실버·골드·코코넛. 화면 왼쪽 끝에 붙고 오른쪽으로 옅어집니다.
+# 아이콘은 띠 그림에 들어 있고(x 7, 84, 134), 숫자는 아이콘에서 13px 뒤에 그립니다. 실버 999,999.99, 골드·코코넛 9,999까지 겹치지 않습니다.
+# 숫자는 흰색에 오른쪽 아래 1px 그림자(outline = 그림자 색 ARGB)라 밝은 곳에서도 읽힙니다.
 currency_bar:
-  offset: left # 화면 왼쪽 위의 기존 기준점을 유지합니다.
+  offset: left
   images:
     1:
-      name: currency_silver
+      name: currency_band
       x: 0
-      y: 0
-      scale: 1.0
-    2:
-      name: currency_gold
-      x: 81
-      y: 0
-      scale: 1.0
-    3:
-      name: currency_kokonut
-      x: 136
       y: 0
       scale: 1.0
   texts:
@@ -27,33 +15,33 @@ currency_bar:
       pattern: "[currency_silver]"
       placeholder-string-format:
         number: "#,##0.##"
-      x: 15
-      y: 3
+      x: 20
+      y: 4
       scale: 1.0
-      color: "#3B2A1A"
-      outline: false
+      color: "#FFFFFF"
+      outline: "FF15181C"
       align: left
     2:
       name: currency_font
       pattern: "[currency_gold]"
       placeholder-string-format:
         number: "#,###"
-      x: 96
-      y: 3
+      x: 97
+      y: 4
       scale: 1.0
-      color: "#3B2A1A"
-      outline: false
+      color: "#FFFFFF"
+      outline: "FF15181C"
       align: left
     3:
       name: currency_font
       pattern: "[currency_kokonut]"
       placeholder-string-format:
         number: "#,###"
-      x: 151
-      y: 3
+      x: 147
+      y: 4
       scale: 1.0
-      color: "#3B2A1A"
-      outline: false
+      color: "#FFFFFF"
+      outline: "FF15181C"
       align: left
 # 위치 배너: 화면 위쪽 가운데. Kokonut_Guard 영역의 kokonut-hud 플래그 값, 또는 wild* 월드의 바이옴·구조물을 4초 동안 표시합니다.
 # [location_lines]가 1이면 한 줄 배너, 2면 두 줄 배너. 글자는 그룹 align: center로 배너 폭 안에서 가운데 정렬됩니다.
@@ -435,3 +423,217 @@ enchant_leap_skill_after_aura:
           first: enchant_leap_state
           second: "1"
           operation: "=="
+# 공지 배너: 화면 위쪽 가운데. Core의 /g 공지·/g 경고를 5~10초 동안 표시합니다.
+# [notice_panel] = 줄 수 x 10 + 폭 단계(1~3). 바탕은 검정, 위아래 줄만 흰색이라 color가 줄에만 입혀집니다.
+notice_banner:
+  offset: center
+  align: center
+  conditions:
+    1:
+      first: notice_type
+      second: "0"
+      operation: "!="
+  images:
+    1:
+      name: notice_panel_128_1
+      x: 0
+      y: 0
+      color: "#F59A23"
+      color-overrides:
+        1:
+          color: "#E5484D"
+          conditions:
+            1:
+              first: notice_type
+              second: "2"
+              operation: "=="
+      conditions:
+        1:
+          first: notice_panel
+          second: "11"
+          operation: "=="
+    2:
+      name: notice_panel_192_1
+      x: 0
+      y: 0
+      color: "#F59A23"
+      color-overrides:
+        1:
+          color: "#E5484D"
+          conditions:
+            1:
+              first: notice_type
+              second: "2"
+              operation: "=="
+      conditions:
+        1:
+          first: notice_panel
+          second: "12"
+          operation: "=="
+    3:
+      name: notice_panel_256_1
+      x: 0
+      y: 0
+      color: "#F59A23"
+      color-overrides:
+        1:
+          color: "#E5484D"
+          conditions:
+            1:
+              first: notice_type
+              second: "2"
+              operation: "=="
+      conditions:
+        1:
+          first: notice_panel
+          second: "13"
+          operation: "=="
+    4:
+      name: notice_panel_128_2
+      x: 0
+      y: 0
+      color: "#F59A23"
+      color-overrides:
+        1:
+          color: "#E5484D"
+          conditions:
+            1:
+              first: notice_type
+              second: "2"
+              operation: "=="
+      conditions:
+        1:
+          first: notice_panel
+          second: "21"
+          operation: "=="
+    5:
+      name: notice_panel_192_2
+      x: 0
+      y: 0
+      color: "#F59A23"
+      color-overrides:
+        1:
+          color: "#E5484D"
+          conditions:
+            1:
+              first: notice_type
+              second: "2"
+              operation: "=="
+      conditions:
+        1:
+          first: notice_panel
+          second: "22"
+          operation: "=="
+    6:
+      name: notice_panel_256_2
+      x: 0
+      y: 0
+      color: "#F59A23"
+      color-overrides:
+        1:
+          color: "#E5484D"
+          conditions:
+            1:
+              first: notice_type
+              second: "2"
+              operation: "=="
+      conditions:
+        1:
+          first: notice_panel
+          second: "23"
+          operation: "=="
+    7:
+      name: notice_panel_128_3
+      x: 0
+      y: 0
+      color: "#F59A23"
+      color-overrides:
+        1:
+          color: "#E5484D"
+          conditions:
+            1:
+              first: notice_type
+              second: "2"
+              operation: "=="
+      conditions:
+        1:
+          first: notice_panel
+          second: "31"
+          operation: "=="
+    8:
+      name: notice_panel_192_3
+      x: 0
+      y: 0
+      color: "#F59A23"
+      color-overrides:
+        1:
+          color: "#E5484D"
+          conditions:
+            1:
+              first: notice_type
+              second: "2"
+              operation: "=="
+      conditions:
+        1:
+          first: notice_panel
+          second: "32"
+          operation: "=="
+    9:
+      name: notice_panel_256_3
+      x: 0
+      y: 0
+      color: "#F59A23"
+      color-overrides:
+        1:
+          color: "#E5484D"
+          conditions:
+            1:
+              first: notice_type
+              second: "2"
+              operation: "=="
+      conditions:
+        1:
+          first: notice_panel
+          second: "33"
+          operation: "=="
+  texts:
+    1:
+      name: notice_font
+      pattern: "[notice_title]"
+      x: 0
+      y: 3
+      scale: 0.75
+      color: "#F59A23"
+      color-overrides:
+        1:
+          color: "#E5484D"
+          conditions:
+            1:
+              first: notice_type
+              second: "2"
+              operation: "=="
+      outline: false
+    2:
+      name: notice_font
+      pattern: "[notice_line1]"
+      x: 0
+      y: 14
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: false
+    3:
+      name: notice_font
+      pattern: "[notice_line2]"
+      x: 0
+      y: 24
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: false
+    4:
+      name: notice_font
+      pattern: "[notice_line3]"
+      x: 0
+      y: 34
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: false

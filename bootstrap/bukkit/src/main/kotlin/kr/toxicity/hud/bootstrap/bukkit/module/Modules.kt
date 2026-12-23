@@ -7,6 +7,7 @@ import kr.toxicity.hud.bootstrap.bukkit.module.kokonut.KokonutCurrencyModule
 import kr.toxicity.hud.bootstrap.bukkit.module.kokonut.KokonutEnchantModule
 import kr.toxicity.hud.bootstrap.bukkit.module.kokonut.KokonutFishingModule
 import kr.toxicity.hud.bootstrap.bukkit.module.kokonut.KokonutLocationModule
+import kr.toxicity.hud.bootstrap.bukkit.module.kokonut.KokonutNoticeModule
 
 val MODULE_BUKKIT = mapOf(
     "standard" to {
@@ -20,6 +21,9 @@ val MODULE_BUKKIT = mapOf(
     },
     "location" to {
         KokonutLocationModule()
+    },
+    "notice" to {
+        KokonutNoticeModule()
     },
     "fishing" to {
         KokonutFishingModule()
