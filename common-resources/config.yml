@@ -22,6 +22,7 @@ default-hud:
   - currency_hud
   - location_hud
   - notice_hud
+  - system_hud
   - fishing_aura_hud
   - fishing_multicast_hud
   - enchant_skill_hud

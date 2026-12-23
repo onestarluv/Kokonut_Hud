@@ -16,7 +16,7 @@ import java.util.function.Function
 /**
  * 공지 배너. Core가 `/g 공지`·`/g 경고`를 받을 때 서버마다 부르는 [NoticeBroadcastEvent]를 화면 위쪽에 띄운다.
  *
- * [notice_type](0 없음 · 1 공지 · 2 경고), [notice_panel](줄 수 × 10 + 폭 단계), [notice_title], [notice_line1]~[notice_line3].
+ * [notice_visible](1이면 표시), [notice_panel](판), [notice_title], [notice_line1]~[notice_line3].
  */
 class KokonutNoticeModule : BukkitModule {
     private val queue = NoticeQueue(NoticeFont.load())
@@ -26,14 +26,14 @@ class KokonutNoticeModule : BukkitModule {
     override val booleans: Map<String, HudPlaceholder<Boolean>> = emptyMap()
 
     override val strings: Map<String, HudPlaceholder<String>> = mapOf(
+        "panel" to placeholder { it?.panel ?: "" },
         "title" to placeholder { it?.title ?: "" },
         "line1" to placeholder { it?.line(0) ?: "" },
         "line2" to placeholder { it?.line(1) ?: "" },
         "line3" to placeholder { it?.line(2) ?: "" },
     )
     override val numbers: Map<String, HudPlaceholder<Number>> = mapOf(
-        "type" to placeholder { it?.type ?: 0 },
-        "panel" to placeholder { it?.panel ?: 0 },
+        "visible" to placeholder { if (it == null) 0 else 1 },
     )
 
     override fun start() {

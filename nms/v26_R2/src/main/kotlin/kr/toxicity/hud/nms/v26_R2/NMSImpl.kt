@@ -12,6 +12,7 @@ import kr.toxicity.command.BetterCommandSource
 import kr.toxicity.command.impl.CommandModule
 import kr.toxicity.hud.api.BetterHud
 import kr.toxicity.hud.api.BetterHudAPI
+import kr.toxicity.hud.api.bukkit.nms.ActionBarWatcher
 import kr.toxicity.hud.api.bukkit.nms.NMS
 import kr.toxicity.hud.api.bukkit.nms.NMSVersion
 import kr.toxicity.hud.api.component.WidthComponent
@@ -33,6 +34,8 @@ import net.minecraft.network.Connection
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.chat.ComponentSerialization
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket
+import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.network.ServerCommonPacketListenerImpl
 import net.minecraft.server.network.ServerGamePacketListenerImpl
@@ -382,7 +385,15 @@ class NMSImpl : NMS {
             }
         }
 
+        /** Kokonut: the text this packet puts on the action bar, or null for any other packet. */
+        private fun actionBarText(msg: Any?): net.minecraft.network.chat.Component? = when (msg) {
+            is ClientboundSetActionBarTextPacket -> msg.text
+            is ClientboundSystemChatPacket -> msg.content.takeIf { msg.overlay }
+            else -> null
+        }
+
         override fun write(ctx: ChannelHandlerContext?, msg: Any?, promise: ChannelPromise?) {
+            if (actionBarText(msg)?.string?.isNotEmpty() == true) ActionBarWatcher.sent(player.uniqueId)
             if (msg is ClientboundBossEventPacket) {
 
                 if (BetterHudAPI.inst().isMergeBossBar) {

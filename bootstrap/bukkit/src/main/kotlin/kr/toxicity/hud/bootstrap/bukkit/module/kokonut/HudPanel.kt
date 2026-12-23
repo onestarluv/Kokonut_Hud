@@ -1,0 +1,47 @@
+package kr.toxicity.hud.bootstrap.bukkit.module.kokonut
+
+/**
+ * 글자 폭에 꼭 맞는 HUD 판. tools/hud_panels.py가 만든 조각(왼쪽 선 2px, 바탕 64·32…1px, 옅어지는 끝 64px)을 글자처럼 이어 붙인다.
+ * 글리프는 다음 글자까지 1px을 띄우므로 조각마다 `<shift:-1>`로 되돌린다.
+ *
+ * @param row 높이별 줄(그림의 줄 순서)
+ * @param closed true면 옅어지는 끝 대신 오른쪽에도 선을 그린다
+ */
+object HudPanel {
+    private const val LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+    private val PIECES = intArrayOf(64, 32, 16, 8, 4, 2, 1)
+    private const val COLUMNS = 9
+    const val BAR = 2
+    const val TAIL = 64
+
+    const val ACCENT = "#8FD3FF"
+    const val ORANGE = "#F59A23"
+    const val RED = "#FF8F86"
+
+    fun draw(row: Int, width: Int, color: String, closed: Boolean): String {
+        var left = width - BAR - if (closed) BAR else TAIL
+        require(left >= 0) { "panel too narrow: $width" }
+        return buildString {
+            fun piece(column: Int) = append(LETTERS[row * COLUMNS + column]).append("<shift:-1>")
+            fun bar() {
+                append("<color:$color>")
+                append(LETTERS[row * COLUMNS]).append("</color><shift:-1>")
+            }
+            bar()
+            for ((index, size) in PIECES.withIndex()) while (left >= size) {
+                piece(index + 1)
+                left -= size
+            }
+            if (closed) bar() else piece(COLUMNS - 1)
+        }
+    }
+
+    /**
+     * 판과 폭이 같아지도록 양쪽을 띄운 글자. HUD는 요소마다 따로 가운데 정렬하므로, 폭이 모두 같아야 판과 글자가 어긋나지 않는다.
+     * [text]는 이미 [NoticeFont.draw]를 거친 글자, [textWidth]는 그 폭.
+     */
+    fun place(text: String, textWidth: Int, left: Int, width: Int): String =
+        if (text.isEmpty()) "" else "${shift(left)}$text${shift(width - left - textWidth)}"
+
+    private fun shift(pixels: Int) = if (pixels == 0) "" else "<shift:$pixels>"
+}

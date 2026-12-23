@@ -8,16 +8,14 @@ import kotlin.test.assertTrue
 class NoticeBannerTest {
     private val font = NoticeFont.load()
 
-    @Test fun shortNoticeIsOneLineOnTheNarrowPanel() {
+    @Test fun shortNoticeIsOneLine() {
         val queue = NoticeQueue(font)
         queue.show("notice", "서버 점검 안내", 0)
         val panel = queue.visible(0)!!
-        assertEquals(listOf("서버 점검 안내"), panel.lines)
-        assertEquals("공지", panel.title)
-        assertEquals(11, panel.panel)
+        assertTrue("<color:${HudPanel.ORANGE}>공지</color>" in panel.title)
         assertEquals("", panel.line(1))
-        assertEquals("서버\u00A0점검\u00A0안내", panel.line(0))
-        assertEquals(6 * 8 + 2 * 2, font.width(panel.lines[0]))
+        assertTrue("서버\u00A0점검\u00A0안내" in panel.line(0))
+        assertEquals(6 * 8 + 2 * 2, font.width("서버 점검 안내"))
         assertNull(queue.visible(60_000))
     }
 
@@ -45,13 +43,13 @@ class NoticeBannerTest {
         val queue = NoticeQueue(font)
         queue.show("notice", "하나", 0)
         queue.show("alert", "둘", 1_000)
-        assertEquals("하나", queue.visible(4_999)!!.line(0))
-        assertEquals("둘", queue.visible(5_000)!!.line(0))
-        assertEquals(2, queue.visible(5_000)!!.type)
+        assertTrue("하나" in queue.visible(4_999)!!.line(0))
+        assertTrue("둘" in queue.visible(5_000)!!.line(0))
+        assertTrue(HudPanel.RED in queue.visible(5_000)!!.panel)
         assertNull(queue.visible(10_000))
     }
 
     @Test fun tagsAreShownAsText() {
-        assertEquals("\\<red>a\\\\b", NoticePanel(1, "공지", listOf("<red>a\\b"), 10).line(0))
+        assertEquals("\\<red>a\\\\b", font.draw("<red>a\\b"))
     }
 }

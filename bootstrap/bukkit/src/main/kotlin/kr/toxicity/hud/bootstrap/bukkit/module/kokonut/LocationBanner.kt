@@ -3,6 +3,9 @@ package kr.toxicity.hud.bootstrap.bukkit.module.kokonut
 /** 위치 배너에 표시할 장소. [region]이면 영역 이름(한 줄), 아니면 바이옴 + 선택적 구조물(두 줄). */
 data class Place(val title: String, val subtitle: String? = null, val region: Boolean = false) {
     val lines: Int get() = if (subtitle == null) 1 else 2
+
+    /** 화면에 그릴 글자. 렌더링 스레드가 매번 다시 만들지 않도록 한 번만 만든다. */
+    val card: LocationCard by lazy { LocationCard(this) }
 }
 
 /**

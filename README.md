@@ -16,31 +16,45 @@
   - 렌더링은 캐시만 읽고, 2초마다 별도 스레드에서 Core `CurrencyUtil`로 다시 조회합니다.
   - 잔액 변경은 최대 약 2초 뒤 반영되며, 첫 조회 전에는 0으로 표시합니다.
 
-### 위치 배너 (`location_hud`)
+### 글자 판 공통 (입장 알림·공지·시스템 메시지)
 
-화면 위쪽 가운데(gui x 50, y 12)에 리본 모양 배너를 4초 동안 표시합니다. 가죽 테두리·양피지 바탕에 금색 장식을 붙였습니다.
+- 미리보기: `hud-preview.png`(게임 화면이 아닌 합성 그림). 테스트 `HudCardsTest`가 실제 레이아웃·그림으로 그리고 `py tools/hud_preview.py [스크린샷]`이 배경에 얹습니다.
+- 판은 글자 폭에 맞춰 조각 글자를 이어 붙인 것입니다(`HudPanel`). 조각 그림·글꼴 생성: `py tools/hud_panels.py` → `default/assets/panel/*.png`, `default/texts/panel-font.yml`
+- 글꼴은 셋 다 `notice_font`입니다. scale 0.75 = 채팅과 같은 갈무리 7.5, scale 1.0 = 입장 알림 제목. BetterHud의 TTF 방식은 7.5에서 흐려져 비트맵으로 굽습니다. 생성: `py tools/notice_font.py`(글꼴, 폭 표 `notice-widths.properties`·`title-widths.properties`)
+
+### 입장 알림 (`location_hud`)
+
+화면 왼쪽 끝, 재화 띠 바로 아래(pixel y 28)에 4초 동안 표시합니다. 하늘색 선과 오른쪽으로 옅어지는 판, 큰 흰 제목이고 구조물 이름은 아래에 작은 하늘색 글자로 붙습니다(높이 20 / 31).
 
 - **영역**: Kokonut_Guard의 모든 영역은 들어설 때 이름을 한 줄 배너로 표시합니다(`__global__` 제외, 겹치면 우선순위가 가장 높은 영역). 어느 월드든 동작하며 야생 표시보다 우선합니다.
   이름은 영역의 `kokonut-hud` 플래그 값이며, 플래그가 없으면 영역 ID를 그대로 씁니다. 값이 `none` 또는 `숨김`이면 그 영역은 표시하지 않습니다.
   예: `/영역 플래그 market kokonut-hud 코코넛 항구 시장` (GUI 이름: `HUD 지역 이름`)
-- **야생**: 이름이 `wild`로 시작하는 월드에서는 바이옴을 제목으로, 플레이어가 들어가 있는(경계 상자 안) 구조물이 있으면 점선 아래 부제로 표시합니다.
+- **야생**: 이름이 `wild`로 시작하는 월드에서는 바이옴을 제목으로, 플레이어가 들어가 있는(경계 상자 안) 구조물이 있으면 그 아래 작은 글자로 표시합니다.
   바이옴·구조물이 1초 이상 유지될 때만 알리고(강을 건널 때 깜빡임 방지), 30초 안에 같은 바이옴·구조물로 돌아오면 다시 알리지 않습니다. 영역(마을 포함)은 들어갈 때마다 알립니다.
-- 소리: 배너가 뜰 때 본인에게만 `item.book.page_turn`(볼륨 0.6), 야생 구조물(두 줄 배너)은 `ui.cartography_table.take_result`를 재생합니다.
-- 글꼴: CoreUi 메뉴와 같은 갈무리11(`default/fonts/galmuri11.ttf`, `location_font`). 10px 격자 그대로(글꼴 1픽셀 = GUI 1픽셀) 그립니다.
+- 소리: 배너가 뜰 때 본인에게만 `item.book.page_turn`(볼륨 0.6), 야생 구조물(두 줄)은 `ui.cartography_table.take_result`를 재생합니다.
+- 이름이 200px보다 길면 `…`로 끝냅니다.
 - 한국어 이름: `LocationNames.kt`. 목록에 없는 데이터팩 키는 경로를 띄어쓰기로 바꿔 표시합니다. 묻힌 보물·네더 화석은 표시하지 않습니다.
-- 플레이스홀더: `[location_title]`, `[location_subtitle]`, `[location_lines]`(0 숨김 · 1 한 줄 · 2 두 줄)
-- 배너 생성: `java tools/HudLocationBanner.java common-resources/default/assets/location` → `banner.png`(176×20), `banner_tall.png`(176×34)
+- 플레이스홀더: `[location_panel]`, `[location_title]`, `[location_subtitle]`, `[location_lines]`(0 숨김 · 1 한 줄 · 2 두 줄)
 
 ### 공지 배너 (`notice_hud`)
 
-Core의 `/g 공지`·`/g 경고`를 화면 위쪽 가운데(위치 배너 바로 아래, gui y 12 / pixel y 38)에 5~10초 동안 표시합니다. 채팅 공지도 그대로 나갑니다. 미리보기: `notice-preview.png`(게임 화면이 아닌 합성 그림)
+Core의 `/g 공지`·`/g 경고`를 화면 위쪽 가운데(pixel y 62, 입장 알림보다 아래)에 5~10초 동안 표시합니다. 왼쪽에 색 선이 있는 판이고 글은 왼쪽 정렬입니다. 채팅 공지도 그대로 나갑니다.
 
 - 연결: Core가 서버마다 `NoticeBroadcastEvent`(종류, 태그를 뺀 글)를 부르고 `KokonutNoticeModule`이 받습니다. `/g 시스템`과 `NoticeUtil.publishSystem`은 자주 오므로 채팅에만 표시합니다.
 - 공지는 주황, 경고는 빨강입니다. 본문은 최대 3줄이고 넘치면 `…`로 끝냅니다. `\n`으로 줄을 바꿀 수 있고, 글꼴에 없는 이모지·한자는 뺍니다.
 - 여러 개가 오면 차례로 보여 줍니다(최대 5개 대기).
-- 글꼴 `notice_font`: 채팅과 같은 갈무리 7.5. BetterHud의 TTF 방식은 이 크기에서 칸이 10.5px라 흐려져 비트맵으로 굽습니다. 생성: `py tools/notice_font.py`(글꼴·폭 표 `notice-widths.properties`), `py tools/notice_panel.py`(바탕 9장)
-- 플레이스홀더: `[notice_type]`(0 없음 · 1 공지 · 2 경고), `[notice_panel]`(줄 수 × 10 + 폭 단계), `[notice_title]`, `[notice_line1]`~`[notice_line3]`
+- 플레이스홀더: `[notice_visible]`(1이면 표시), `[notice_panel]`, `[notice_title]`, `[notice_line1]`~`[notice_line3]`
 - 기본 HUD 목록에 추가했습니다. 이미 접속 기록이 있는 플레이어에게 안 보이면 `/hud hud add all notice_hud`.
+
+### 시스템 메시지 (`system_hud`)
+
+핫바 위 액션바 자리에 본인에게만 보이는 안내입니다. 양쪽에 하늘색 선이 있는 판에 가운데 정렬한 글을 최대 4줄까지 표시하고, 줄이 늘면 위로 자랍니다.
+
+- Core `MessageUtil.sendActionBar(player, component)`로 보낸 글만 그립니다(`SystemMessageEvent`). `player.sendActionBar`를 직접 부르는 곳은 바닐라 액션바 그대로입니다.
+- 폭 212px에서 줄을 바꾸고, `\n`도 쓸 수 있습니다. 4줄을 넘으면 `…`로 끝냅니다. 글자색은 흰색 하나입니다.
+- 3초 동안 보이고 글이 길면 최대 8초입니다. 새 메시지가 앞의 것을 바꾸고, 액션바 글이 새로 오면 그쪽이 보이도록 사라집니다(`ActionBarWatcher`, `v26_R2` 패킷 감시).
+- HUD를 껐거나 다시 불러오는 중이거나, 서버가 읽을 수 없는 번역 글자가 들어 있으면 Core가 예전처럼 액션바에 한 줄로 보냅니다. 바닐라 생물 이름은 `entity-names.properties`로 읽습니다(생성 `py tools/entity_names.py`).
+- 플레이스홀더: `[system_visible]`(1이면 표시), `[system_panel]`, `[system_line1]`~`[system_line4]`(짧은 글은 아래 칸부터)
 
 ### 영기 축적 게이지 (`fishing_aura_hud`)
 

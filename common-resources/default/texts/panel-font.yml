@@ -1,0 +1,28 @@
+# HUD 판 조각(왼쪽 선 · 바탕 64~1px · 옅어지는 끝). HudPanel.kt가 글자 폭에 맞춰 이어 붙입니다. 생성: py tools/hud_panels.py
+location_panel_font:
+  type: bitmap
+  chars:
+    pieces:
+      file: panel/location.png
+      codepoints:
+        - "ABCDEFGHI"
+        - "JKLMNOPQR"
+notice_panel_font:
+  type: bitmap
+  chars:
+    pieces:
+      file: panel/notice.png
+      codepoints:
+        - "ABCDEFGHI"
+        - "JKLMNOPQR"
+        - "STUVWXYZa"
+system_panel_font:
+  type: bitmap
+  chars:
+    pieces:
+      file: panel/system.png
+      codepoints:
+        - "ABCDEFGHI"
+        - "JKLMNOPQR"
+        - "STUVWXYZa"
+        - "bcdefghij"

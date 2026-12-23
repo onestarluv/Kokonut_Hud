@@ -61,35 +61,6 @@ class EmbeddedDefaultsTest {
     private fun currencyBand() = javaClass.getResourceAsStream(
         "/default/assets/${(yaml("default/images/default-image.yml")["currency_band"] as Map<*, *>)["file"]}")!!.use { ImageIO.read(it) }
 
-    @Test fun locationBannerIsCentredAndSwitchesByLineCount() {
-        val images = yaml("default/images/default-image.yml")
-        val layouts = yaml("default/layouts/default-layout.yml")
-        val hud = yaml("default/huds/default-hud.yml")["location_hud"] as Map<*, *>
-        for (entry in (hud["layouts"] as Map<*, *>).values.map { it as Map<*, *> }) {
-            assertEquals(50, ((entry["gui"] as Map<*, *>)["x"] as Number).toInt(), "banner sits at the top centre")
-        }
-        for ((name, lines, height) in listOf(Triple("location_banner", "1", 20), Triple("location_banner_tall", "2", 34))) {
-            val layout = layouts[name] as Map<*, *>
-            assertEquals("center", layout["offset"]); assertEquals("center", layout["align"])
-            val condition = (layout["conditions"] as Map<*, *>).values.single() as Map<*, *>
-            assertEquals("location_lines", condition["first"]); assertEquals(lines, condition["second"])
-            val image = (layout["images"] as Map<*, *>).values.single() as Map<*, *>
-            val file = (images[image["name"]] as Map<*, *>)["file"]
-            val bitmap = javaClass.getResourceAsStream("/default/assets/$file")!!.use { ImageIO.read(it) }
-            assertEquals(176, bitmap.width); assertEquals(height, bitmap.height)
-            val texts = (layout["texts"] as Map<*, *>).values.map { it as Map<*, *> }
-            assertEquals(lines.toInt(), texts.size)
-            for (text in texts) {
-                assertTrue((text["y"] as Number).toInt() + 8 < height - 3, "text stays on the plate")
-                assertEquals("location_font", text["name"], "the currency font has no Hangul glyphs")
-            }
-        }
-        val font = yaml("default/texts/location-font.yml")["location_font"] as Map<*, *>
-        assertTrue("korean" in font["include"] as List<*>, "banner names are Korean")
-        assertTrue(javaClass.getResource("/default/fonts/${font["file"]}") != null, "Galmuri is bundled")
-        assertEquals(10, font["scale"], "Galmuri11 is only pixel-exact on its 10 px grid")
-    }
-
     @Test fun widestBalancesStopBeforeTheNextIcon() {
         val texts = ((yaml("default/layouts/default-layout.yml")["currency_bar"] as Map<*, *>)["texts"] as Map<*, *>).values.map { it as Map<*, *> }
         val atlas = javaClass.getResourceAsStream("/default/assets/currency/balance.png")!!.use { ImageIO.read(it) }
@@ -165,27 +136,26 @@ class EmbeddedDefaultsTest {
         assertEquals(4, (hud["layouts"] as Map<*, *>).size)
     }
 
-    @Test fun noticeBannerPanelsHoldTheirText() {
-        assertTrue("notice_hud" in yaml("config.yml")["default-hud"] as List<*>)
-        val layout = yaml("default/layouts/default-layout.yml")["notice_banner"] as Map<*, *>
-        val images = yaml("default/images/default-image.yml")
-        val texts = (layout["texts"] as Map<*, *>).values.map { it as Map<*, *> }
-        val panels = (layout["images"] as Map<*, *>).values.map { it as Map<*, *> }
-        val values = panels.map { ((it["conditions"] as Map<*, *>).values.single() as Map<*, *>)["second"].toString().toInt() }
-        assertEquals((1..3).flatMap { l -> (1..3).map { l * 10 + it } }, values)
-        for ((image, value) in panels.zip(values)) {
-            val bitmap = javaClass.getResourceAsStream("/default/assets/${(images[image["name"]] as Map<*, *>)["file"]}")!!.use { ImageIO.read(it) }
-            assertEquals(listOf(128, 192, 256)[value % 10 - 1], bitmap.width)
-            assertTrue((texts[value / 10]["y"] as Int) + 9 < bitmap.height - 3, "last line stays on the panel")
+    /** Placement and sizes are checked by the bootstrap's HudCardsTest. */
+    @Test fun textCardsUseBundledFonts() {
+        val huds = yaml("default/huds/default-hud.yml")
+        val layouts = yaml("default/layouts/default-layout.yml")
+        val fonts = yaml("default/texts/notice-font.yml") + yaml("default/texts/panel-font.yml")
+        for ((hud, name) in mapOf("location_hud" to "location_card", "notice_hud" to "notice_card", "system_hud" to "system_message")) {
+            assertTrue(hud in yaml("config.yml")["default-hud"] as List<*>, hud)
+            assertEquals(name, (((huds[hud] as Map<*, *>)["layouts"] as Map<*, *>).values.single() as Map<*, *>)["name"])
+            val texts = ((layouts[name] as Map<*, *>)["texts"] as Map<*, *>).values.map { it as Map<*, *> }
+            assertTrue((texts.first()["name"] as String).endsWith("_panel_font"), "the panel is drawn first, below the text")
+            assertEquals(false, texts.first()["outline"])
+            for (text in texts) assertTrue(text["name"] in fonts, "${text["name"]}")
+            for (text in texts.drop(1)) assertTrue(text["scale"] in listOf(0.75, 1.0), "whole font rows, so edges stay hard")
         }
-        val font = yaml("default/texts/notice-font.yml")["notice_font"] as Map<*, *>
-        for (sheet in (font["chars"] as Map<*, *>).values.map { it as Map<*, *> }) {
+        for (font in fonts.values) for (sheet in ((font as Map<*, *>)["chars"] as Map<*, *>).values.map { it as Map<*, *> }) {
             val rows = (sheet["codepoints"] as List<*>).map { it.toString() }
             val bitmap = javaClass.getResourceAsStream("/default/assets/${sheet["file"]}")!!.use { ImageIO.read(it) }
-            assertEquals(rows.size * 16, bitmap.height)
+            assertEquals(0, bitmap.height % rows.size)
             assertEquals(1, rows.map(String::length).distinct().size)
             assertEquals(0, bitmap.width % rows.first().length)
         }
-        for (text in texts) assertEquals(0.75, text["scale"], "16 rows x 0.75 = 12 px, so edges stay hard")
     }
 }

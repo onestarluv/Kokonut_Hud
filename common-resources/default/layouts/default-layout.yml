@@ -43,62 +43,40 @@ currency_bar:
       color: "#FFFFFF"
       outline: "FF15181C"
       align: left
-# 위치 배너: 화면 위쪽 가운데. Kokonut_Guard 영역의 kokonut-hud 플래그 값, 또는 wild* 월드의 바이옴·구조물을 4초 동안 표시합니다.
-# [location_lines]가 1이면 한 줄 배너, 2면 두 줄 배너. 글자는 그룹 align: center로 배너 폭 안에서 가운데 정렬됩니다.
-location_banner:
-  offset: center
-  align: center
+# 입장 알림 카드: 화면 왼쪽, 재화 띠 아래. Kokonut_Guard 영역의 kokonut-hud 플래그 값, 또는 wild* 월드의 바이옴·구조물을 4초 동안 표시합니다.
+# 판([location_panel])은 글자 폭에 맞춘 조각 글자이며 요소 순서가 곧 그리는 순서라 맨 앞에 둡니다. 구조물이 없으면 [location_subtitle]은 빈 글자입니다.
+location_card:
+  offset: left
   conditions:
     1:
       first: location_lines
-      second: "1"
-      operation: "=="
-  images:
+      second: "0"
+      operation: "!="
+  texts:
     1:
-      name: location_banner
+      name: location_panel_font
+      pattern: "[location_panel]"
       x: 0
       y: 0
       scale: 1.0
-  texts:
-    1:
-      name: location_font
-      pattern: "[location_title]"
-      x: 0
-      y: 2
-      scale: 1.4
-      color: "#3B2A1A"
-      outline: false
-location_banner_tall:
-  offset: center
-  align: center
-  conditions:
-    1:
-      first: location_lines
-      second: "2"
-      operation: "=="
-  images:
-    1:
-      name: location_banner_tall
-      x: 0
-      y: 0
-      scale: 1.0
-  texts:
-    1:
-      name: location_font
-      pattern: "[location_title]"
-      x: 0
-      y: 2
-      scale: 1.4
-      color: "#3B2A1A"
+      color: "#FFFFFF"
       outline: false
     2:
-      name: location_font
+      name: notice_font
+      pattern: "[location_title]"
+      x: 8
+      y: 2
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+    3:
+      name: notice_font
       pattern: "[location_subtitle]"
-      x: 0
-      y: 16
-      scale: 1.4
-      color: "#7A4E2D"
-      outline: false
+      x: 8
+      y: 17
+      scale: 0.75
+      color: "#8FD3FF"
+      outline: "FF0A1118"
 # 영기 축적 게이지: 영기 축적 인챈트 낚싯대를 손에 들었을 때만([fishing_aura_visible] == 1) 핫바 오른쪽에 표시합니다.
 # 세로 틀 13x52(위 기포 아이콘 + 세로 홈), 채움 5x33을 홈 안쪽 x 4, y 16에 겹치고 아래에서 위로 찹니다. 값은 Kokonut-Fishing이 0.25초마다 갱신합니다.
 fishing_aura_gauge:
@@ -423,217 +401,104 @@ enchant_leap_skill_after_aura:
           first: enchant_leap_state
           second: "1"
           operation: "=="
-# 공지 배너: 화면 위쪽 가운데. Core의 /g 공지·/g 경고를 5~10초 동안 표시합니다.
-# [notice_panel] = 줄 수 x 10 + 폭 단계(1~3). 바탕은 검정, 위아래 줄만 흰색이라 color가 줄에만 입혀집니다.
-notice_banner:
+# 공지 카드: 화면 위쪽 가운데. Core의 /g 공지·/g 경고를 5~10초 동안 표시합니다.
+# 판과 글자 줄은 모두 같은 폭으로 채워 보내므로(HudPanel.place) 가운데에 놓아도 왼쪽 끝이 맞습니다.
+notice_card:
   offset: center
   align: center
   conditions:
     1:
-      first: notice_type
-      second: "0"
-      operation: "!="
-  images:
-    1:
-      name: notice_panel_128_1
-      x: 0
-      y: 0
-      color: "#F59A23"
-      color-overrides:
-        1:
-          color: "#E5484D"
-          conditions:
-            1:
-              first: notice_type
-              second: "2"
-              operation: "=="
-      conditions:
-        1:
-          first: notice_panel
-          second: "11"
-          operation: "=="
-    2:
-      name: notice_panel_192_1
-      x: 0
-      y: 0
-      color: "#F59A23"
-      color-overrides:
-        1:
-          color: "#E5484D"
-          conditions:
-            1:
-              first: notice_type
-              second: "2"
-              operation: "=="
-      conditions:
-        1:
-          first: notice_panel
-          second: "12"
-          operation: "=="
-    3:
-      name: notice_panel_256_1
-      x: 0
-      y: 0
-      color: "#F59A23"
-      color-overrides:
-        1:
-          color: "#E5484D"
-          conditions:
-            1:
-              first: notice_type
-              second: "2"
-              operation: "=="
-      conditions:
-        1:
-          first: notice_panel
-          second: "13"
-          operation: "=="
-    4:
-      name: notice_panel_128_2
-      x: 0
-      y: 0
-      color: "#F59A23"
-      color-overrides:
-        1:
-          color: "#E5484D"
-          conditions:
-            1:
-              first: notice_type
-              second: "2"
-              operation: "=="
-      conditions:
-        1:
-          first: notice_panel
-          second: "21"
-          operation: "=="
-    5:
-      name: notice_panel_192_2
-      x: 0
-      y: 0
-      color: "#F59A23"
-      color-overrides:
-        1:
-          color: "#E5484D"
-          conditions:
-            1:
-              first: notice_type
-              second: "2"
-              operation: "=="
-      conditions:
-        1:
-          first: notice_panel
-          second: "22"
-          operation: "=="
-    6:
-      name: notice_panel_256_2
-      x: 0
-      y: 0
-      color: "#F59A23"
-      color-overrides:
-        1:
-          color: "#E5484D"
-          conditions:
-            1:
-              first: notice_type
-              second: "2"
-              operation: "=="
-      conditions:
-        1:
-          first: notice_panel
-          second: "23"
-          operation: "=="
-    7:
-      name: notice_panel_128_3
-      x: 0
-      y: 0
-      color: "#F59A23"
-      color-overrides:
-        1:
-          color: "#E5484D"
-          conditions:
-            1:
-              first: notice_type
-              second: "2"
-              operation: "=="
-      conditions:
-        1:
-          first: notice_panel
-          second: "31"
-          operation: "=="
-    8:
-      name: notice_panel_192_3
-      x: 0
-      y: 0
-      color: "#F59A23"
-      color-overrides:
-        1:
-          color: "#E5484D"
-          conditions:
-            1:
-              first: notice_type
-              second: "2"
-              operation: "=="
-      conditions:
-        1:
-          first: notice_panel
-          second: "32"
-          operation: "=="
-    9:
-      name: notice_panel_256_3
-      x: 0
-      y: 0
-      color: "#F59A23"
-      color-overrides:
-        1:
-          color: "#E5484D"
-          conditions:
-            1:
-              first: notice_type
-              second: "2"
-              operation: "=="
-      conditions:
-        1:
-          first: notice_panel
-          second: "33"
-          operation: "=="
+      first: notice_visible
+      second: "1"
+      operation: "=="
   texts:
     1:
+      name: notice_panel_font
+      pattern: "[notice_panel]"
+      x: 0
+      y: 0
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+    2:
       name: notice_font
       pattern: "[notice_title]"
       x: 0
-      y: 3
+      y: 2
       scale: 0.75
-      color: "#F59A23"
-      color-overrides:
-        1:
-          color: "#E5484D"
-          conditions:
-            1:
-              first: notice_type
-              second: "2"
-              operation: "=="
-      outline: false
-    2:
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+    3:
       name: notice_font
       pattern: "[notice_line1]"
       x: 0
-      y: 14
+      y: 13
       scale: 0.75
       color: "#FFFFFF"
-      outline: false
-    3:
+      outline: "FF0A1118"
+    4:
       name: notice_font
       pattern: "[notice_line2]"
       x: 0
-      y: 24
+      y: 23
       scale: 0.75
       color: "#FFFFFF"
-      outline: false
-    4:
+      outline: "FF0A1118"
+    5:
       name: notice_font
       pattern: "[notice_line3]"
       x: 0
-      y: 34
+      y: 33
       scale: 0.75
       color: "#FFFFFF"
+      outline: "FF0A1118"
+# 시스템 메시지: 핫바 위. Core MessageUtil.sendActionBar의 글을 최대 4줄로 표시합니다. 판 그림은 아래를 맞춰 두어 줄이 늘면 위로 자랍니다.
+system_message:
+  offset: center
+  align: center
+  conditions:
+    1:
+      first: system_visible
+      second: "1"
+      operation: "=="
+  texts:
+    1:
+      name: system_panel_font
+      pattern: "[system_panel]"
+      x: 0
+      y: 0
+      scale: 1.0
+      color: "#FFFFFF"
       outline: false
+    2:
+      name: notice_font
+      pattern: "[system_line1]"
+      x: 0
+      y: 2
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+    3:
+      name: notice_font
+      pattern: "[system_line2]"
+      x: 0
+      y: 12
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+    4:
+      name: notice_font
+      pattern: "[system_line3]"
+      x: 0
+      y: 22
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+    5:
+      name: notice_font
+      pattern: "[system_line4]"
+      x: 0
+      y: 32
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: "FF0A1118"

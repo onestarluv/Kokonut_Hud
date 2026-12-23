@@ -20,7 +20,7 @@ import java.util.function.Function
 import java.util.logging.Level
 
 /**
- * 위치 배너 플레이스홀더: [location_title], [location_subtitle], [location_lines](0·1·2).
+ * 위치 배너 플레이스홀더: [location_panel](판), [location_title], [location_subtitle], [location_lines](0·1·2).
  *
  * - Kokonut_Guard 영역에 들어서면 영역 이름(`kokonut-hud` 플래그 값, 없으면 영역 ID)을 알린다(어느 월드든, 야생보다 우선).
  * - 이름이 `wild`로 시작하는 월드에서는 바이옴(제목)과 플레이어가 들어가 있는 구조물(부제)을 알린다.
@@ -33,8 +33,9 @@ class KokonutLocationModule : BukkitModule {
     override val booleans: Map<String, HudPlaceholder<Boolean>> = emptyMap()
 
     override val strings: Map<String, HudPlaceholder<String>> = mapOf(
-        "title" to placeholder { it?.title ?: "" },
-        "subtitle" to placeholder { it?.subtitle ?: "" },
+        "panel" to placeholder { it?.card?.panel ?: "" },
+        "title" to placeholder { it?.card?.title ?: "" },
+        "subtitle" to placeholder { it?.card?.subtitle ?: "" },
     )
     override val numbers: Map<String, HudPlaceholder<Number>> = mapOf(
         "lines" to placeholder { it?.lines ?: 0 },

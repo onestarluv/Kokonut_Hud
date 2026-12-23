@@ -2,15 +2,19 @@ package kr.toxicity.hud.bootstrap.bukkit.module.kokonut
 
 import java.util.Properties
 
-/** 공지 배너 글꼴(notice_font)의 글자 폭과 줄바꿈. 폭은 GUI px, 한글은 모두 8. */
-class NoticeFont(private val widths: Map<Int, Int>) {
+/** HUD 글꼴(notice_font)의 글자 폭과 줄바꿈. 폭은 GUI px이고 한글은 모두 [hangul], 띄어쓰기는 빈 글자 [spaces]개. */
+class NoticeFont(private val widths: Map<Int, Int>, private val hangul: Int, private val spaces: Int) {
     fun width(codepoint: Int): Int? = when (codepoint) {
-        ' '.code -> widths[NBSP.code] // 그릴 때 [NBSP]로 바꾼다
-        in 0xAC00..0xD7A3 -> 8
+        ' '.code -> widths.getValue(NBSP.code) * spaces // 그릴 때 [NBSP]로 바꾼다
+        in 0xAC00..0xD7A3 -> hangul
         else -> widths[codepoint]
     }
 
     fun width(text: String): Int = text.codePoints().map { width(it) ?: 0 }.sum()
+
+    /** HUD 글자는 MiniMessage로 해석되므로 태그로 읽히지 않게 막는다. */
+    fun draw(text: String): String =
+        text.replace("\\", "\\\\").replace("<", "\\<").replace(" ", NBSP.toString().repeat(spaces))
 
     /** 글꼴에 없는 글자(이모지·한자)는 네모로 보이므로 뺀다. */
     private fun drawable(text: String): String = buildString {
@@ -51,25 +55,35 @@ class NoticeFont(private val widths: Map<Int, Int>) {
         /** 채팅과 같은 2px 띄어쓰기(notice_font의 빈 글자). BetterHud 기본 띄어쓰기는 4px로 고정이다. */
         const val NBSP = '\u00A0'
 
-        fun load(): NoticeFont {
+        /** 채팅과 같은 크기(scale 0.75). */
+        fun load(): NoticeFont = NoticeFont(widths("/notice-widths.properties"), 8, 1)
+
+        /** 원래 크기(scale 1.0): 입장 알림 제목. */
+        fun loadTitle(): NoticeFont = NoticeFont(widths("/title-widths.properties"), 10, 2)
+
+        private fun widths(resource: String): Map<Int, Int> {
             val properties = Properties()
-            NoticeFont::class.java.getResourceAsStream("/notice-widths.properties")!!.use(properties::load)
-            return NoticeFont(properties.entries.associate { (k, v) -> k.toString().toInt(16) to v.toString().toInt() })
+            NoticeFont::class.java.getResourceAsStream(resource)!!.use(properties::load)
+            return properties.entries.associate { (k, v) -> k.toString().toInt(16) to v.toString().toInt() }
         }
     }
 }
 
-/** 화면에 띄울 공지 하나. [type] 1 공지 · 2 경고, [panel] = 줄 수 × 10 + 바탕 폭 단계(1~3). */
-class NoticePanel(val type: Int, val title: String, val lines: List<String>, textWidth: Int) {
-    val panel: Int = lines.size * 10 + SIZES.indexOfFirst { textWidth <= it }.let { if (it < 0) SIZES.size else it + 1 }
+/** 화면에 띄울 공지 카드 하나: 왼쪽 색 선, 제목, 최대 3줄. 글자는 모두 왼쪽 정렬이다. */
+class NoticePanel(font: NoticeFont, kind: String, color: String, lines: List<String>) {
+    private val width = (maxOf(font.width(kind), lines.maxOf(font::width)) + LEFT + RIGHT).coerceAtLeast(MIN_WIDTH).let { it + it % 2 }
+    val panel: String = HudPanel.draw(lines.size - 1, width, color, closed = false)
+    val title: String = HudPanel.place("<color:$color>${font.draw(kind)}</color>", font.width(kind), LEFT, width)
+    private val drawn = lines.map { HudPanel.place(font.draw(it), font.width(it), LEFT, width) }
 
-    /** HUD 글자는 MiniMessage로 해석되므로 태그로 읽히지 않게 막는다. */
-    fun line(index: Int): String = lines.getOrNull(index)?.replace("\\", "\\\\")?.replace("<", "\\<")?.replace(' ', NoticeFont.NBSP) ?: ""
+    fun line(index: Int): String = drawn.getOrNull(index) ?: ""
 
     companion object {
-        /** 바탕 폭 128·192·256에 들어가는 글자 폭. */
-        val SIZES = intArrayOf(84, 148, 212)
+        const val MAX_TEXT = 212
         const val MAX_LINES = 3
+        private const val LEFT = 9
+        private const val RIGHT = 25
+        private const val MIN_WIDTH = 100
     }
 }
 
@@ -82,18 +96,18 @@ class NoticeQueue(private val font: NoticeFont) {
 
     /** @param type Core 공지 종류 키. 시스템 알림은 자주 오므로 채팅에만 남긴다. */
     fun show(type: String, message: String, now: Long) {
-        val (kind, title) = when (type) {
-            "notice" -> 1 to "공지"
-            "alert" -> 2 to "경고"
+        val (kind, color) = when (type) {
+            "notice" -> "공지" to HudPanel.ORANGE
+            "alert" -> "경고" to HudPanel.RED
             else -> return
         }
-        val lines = font.wrap(message, NoticePanel.SIZES.last(), NoticePanel.MAX_LINES)
+        val lines = font.wrap(message, NoticePanel.MAX_TEXT, NoticePanel.MAX_LINES)
         if (lines.isEmpty()) return
         val waiting = entries.filter { now < it.until }
         if (waiting.size >= MAX_WAITING) return // 채팅에는 그대로 남아 있다
         val from = waiting.lastOrNull()?.until ?: now
         val length = (4_000L + lines.sumOf(String::length) * 70L).coerceIn(5_000L, 10_000L)
-        entries = waiting + Entry(NoticePanel(kind, title, lines, lines.maxOf(font::width)), from, from + length)
+        entries = waiting + Entry(NoticePanel(font, kind, color, lines), from, from + length)
     }
 
     fun visible(now: Long): NoticePanel? = entries.firstOrNull { now >= it.from && now < it.until }?.panel

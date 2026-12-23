@@ -2,7 +2,7 @@
 
 BetterHud's own TTF parser gives a 14-row cell, which is 10.5 px at this size and blurs. Here the cell has 16 rows drawn
 12 px high, so every edge stays hard.   py tools/notice_font.py   (from Kokonut_HUD)
--> common-resources/default/assets/notice/{hangul,etc}.png, default/texts/notice-font.yml, notice-widths.properties
+-> common-resources/default/assets/notice/{hangul,etc}.png, default/texts/notice-font.yml, {notice,title}-widths.properties
 """
 import json
 from pathlib import Path
@@ -86,6 +86,10 @@ body = "".join(sheet(n, c, k, max(cells[x].width for x in c)) for n, c, k in (("
 (ROOT / "notice-widths.properties").write_text(
     "# 공지 배너 글꼴의 글자 폭(GUI px). 한글은 모두 8. 생성: py tools/notice_font.py\n"
     + "".join(f"{ord(c):x}={advance(cells[c].width)}\n" for c in etc), encoding="utf-8", newline="\n")
+(ROOT / "title-widths.properties").write_text(
+    "# 같은 글꼴을 원래 크기(scale 1.0)로 그릴 때의 글자 폭: 입장 알림 제목. 한글은 모두 10. 생성: py tools/notice_font.py\n"
+    + "".join(f"{ord(c):x}={cells[c].width + 1}\n" for c in etc), encoding="utf-8", newline="\n")
+assert {cells[c].width + 1 for c in hangul} == {10}
 ink = Image.new("L", (20, ROWS))
 for char in hangul:
     ink.paste(255, (0, 0), cells[char].point(lambda a: 255 if a > 1 else 0))

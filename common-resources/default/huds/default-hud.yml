@@ -8,18 +8,17 @@ currency_hud:
       pixel:
         x: 0
         y: 4
+# 입장 알림: 재화 띠(y 4~19) 아래, 화면 왼쪽 끝. 두 줄이면 y 59까지.
 location_hud:
   layouts:
     1:
-      name: location_banner
+      name: location_card
       gui:
-        x: 50
-        y: 12
-    2:
-      name: location_banner_tall
-      gui:
-        x: 50
-        y: 12
+        x: 0
+        y: 0
+      pixel:
+        x: 0
+        y: 28
 # 핫바(가로 182px, 화면 아래 가운데) 오른쪽 끝에서 4px 띄우고, 게이지 아래 끝을 핫바 아래 끝(화면 바닥 1px 위)에 맞춥니다.
 fishing_aura_hud:
   layouts:
@@ -85,14 +84,25 @@ enchant_skill_hud:
       pixel:
         x: 136
         y: -21
-# 공지 배너: 위치 배너(y 12% + 최대 34px) 바로 아래라 겹치지 않습니다.
+# 공지: 입장 알림(y 59까지)보다 아래라 좁은 화면에서도 겹치지 않습니다.
 notice_hud:
   layouts:
     1:
-      name: notice_banner
+      name: notice_card
       gui:
         x: 50
-        y: 12
+        y: 0
       pixel:
         x: 0
-        y: 38
+        y: 62
+# 시스템 메시지: 아래 끝이 화면 바닥 60px 위(액션바 자리)로 고정됩니다. 체력·방어구 칸보다 위입니다.
+system_hud:
+  layouts:
+    1:
+      name: system_message
+      gui:
+        x: 50
+        y: 100
+      pixel:
+        x: 0
+        y: -106
