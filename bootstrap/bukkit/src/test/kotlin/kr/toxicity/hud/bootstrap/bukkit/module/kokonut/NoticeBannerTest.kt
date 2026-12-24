@@ -11,10 +11,10 @@ class NoticeBannerTest {
     @Test fun shortNoticeIsOneLine() {
         val queue = NoticeQueue(font)
         queue.show("notice", "서버 점검 안내", 0)
-        val panel = queue.visible(0)!!
-        assertTrue("<color:${HudPanel.ORANGE}>공지</color>" in panel.title)
-        assertEquals("", panel.line(1))
-        assertTrue("서버\u00A0점검\u00A0안내" in panel.line(0))
+        val panel = queue.visible(0)!!.panel
+        assertTrue("<color:${Unfold.OPEN.color(Part.TEXT, Tint.ORANGE, 50)}>" in panel.title(Unfold.OPEN) && "공지" in panel.title(Unfold.OPEN))
+        assertEquals("", panel.line(1, Unfold.OPEN))
+        assertTrue("서버\u00A0점검\u00A0안내" in panel.line(0, Unfold.OPEN))
         assertEquals(6 * 8 + 2 * 2, font.width("서버 점검 안내"))
         assertNull(queue.visible(60_000))
     }
@@ -43,9 +43,9 @@ class NoticeBannerTest {
         val queue = NoticeQueue(font)
         queue.show("notice", "하나", 0)
         queue.show("alert", "둘", 1_000)
-        assertTrue("하나" in queue.visible(4_999)!!.line(0))
-        assertTrue("둘" in queue.visible(5_000)!!.line(0))
-        assertTrue(HudPanel.RED in queue.visible(5_000)!!.panel)
+        assertTrue("하나" in queue.visible(4_999)!!.panel.line(0, Unfold.OPEN))
+        assertTrue("둘" in queue.visible(5_000)!!.panel.line(0, Unfold.OPEN))
+        assertTrue(Unfold.OPEN.color(Part.EDGE, Tint.RED, 50) in queue.visible(5_000)!!.panel.panel(Unfold.OPEN))
         assertNull(queue.visible(10_000))
     }
 

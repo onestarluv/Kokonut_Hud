@@ -25,16 +25,17 @@ import java.util.function.Function
  */
 class KokonutSystemModule : BukkitModule {
     private val messages = SystemMessages(NoticeFont.load())
+    private val clock = UnfoldClock()
 
     override val triggers: Map<String, (YamlObject) -> HudBukkitEventTrigger<*>> = emptyMap()
     override val listeners: Map<String, (YamlObject) -> (UpdateEvent) -> HudListener> = emptyMap()
     override val booleans: Map<String, HudPlaceholder<Boolean>> = emptyMap()
 
     override val strings: Map<String, HudPlaceholder<String>> = mapOf(
-        "panel" to placeholder { it?.panel ?: "" },
-    ) + (0..<SystemPanel.MAX_LINES).associate { slot -> "line${slot + 1}" to placeholder { it?.line(slot) ?: "" } }
+        "panel" to text { panel(it) },
+    ) + (0..<SystemPanel.MAX_LINES).associate { slot -> "line${slot + 1}" to text { line(slot, it) } }
     override val numbers: Map<String, HudPlaceholder<Number>> = mapOf(
-        "visible" to placeholder { if (it == null) 0 else 1 },
+        "visible" to HudPlaceholder.of { _, _ -> Function { if (messages.visible(it.uuid(), System.currentTimeMillis()) == null) 0 else 1 } },
     )
 
     override fun start() {
@@ -45,7 +46,10 @@ class KokonutSystemModule : BukkitModule {
             if (event is SystemMessageEvent && !event.isShown) event.isShown = show(event)
         }, plugin)
         manager.registerEvent(PlayerQuitEvent::class.java, listener, EventPriority.MONITOR, { _, event ->
-            if (event is PlayerQuitEvent) messages.forget(event.player.uniqueId)
+            if (event is PlayerQuitEvent) {
+                messages.forget(event.player.uniqueId)
+                clock.forget(event.player.uniqueId)
+            }
         }, plugin)
         ActionBarWatcher.listen { messages.yieldToActionBar(it, System.currentTimeMillis()) }
     }
@@ -60,8 +64,14 @@ class KokonutSystemModule : BukkitModule {
         return true
     }
 
-    private fun <T : Any> placeholder(select: (SystemPanel?) -> T): HudPlaceholder<T> =
-        HudPlaceholder.of { _, _ -> Function { select(messages.visible(it.uuid(), System.currentTimeMillis())) } }
+    private fun text(select: SystemPanel.(Unfold) -> String): HudPlaceholder<String> = HudPlaceholder.of { _, _ ->
+        Function { player ->
+            val now = System.currentTimeMillis()
+            messages.visible(player.uuid(), now)?.let {
+                it.panel.select(clock.state(player.uuid(), it.card, now, it.until - UnfoldClock.CLOSE_MILLIS, player.gameTick()))
+            } ?: ""
+        }
+    }
 
     private companion object {
         const val HUD = "system_hud"

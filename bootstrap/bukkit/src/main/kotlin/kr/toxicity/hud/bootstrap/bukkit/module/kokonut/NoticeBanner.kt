@@ -70,13 +70,15 @@ class NoticeFont(private val widths: Map<Int, Int>, private val hangul: Int, pri
 }
 
 /** 화면에 띄울 공지 카드 하나: 왼쪽 색 선, 제목, 최대 3줄. 글자는 모두 왼쪽 정렬이다. */
-class NoticePanel(font: NoticeFont, kind: String, color: String, lines: List<String>) {
+class NoticePanel(private val font: NoticeFont, private val kind: String, private val tint: Tint, private val lines: List<String>) {
     private val width = (maxOf(font.width(kind), lines.maxOf(font::width)) + LEFT + RIGHT).coerceAtLeast(MIN_WIDTH).let { it + it % 2 }
-    val panel: String = HudPanel.draw(lines.size - 1, width, color, closed = false)
-    val title: String = HudPanel.place("<color:$color>${font.draw(kind)}</color>", font.width(kind), LEFT, width)
-    private val drawn = lines.map { HudPanel.place(font.draw(it), font.width(it), LEFT, width) }
 
-    fun line(index: Int): String = drawn.getOrNull(index) ?: ""
+    fun panel(unfold: Unfold): String = HudPanel.draw(lines.size - 1, width, tint, closed = false, centered = true, unfold)
+    fun title(unfold: Unfold): String = place(kind, tint, unfold)
+    fun line(index: Int, unfold: Unfold): String = lines.getOrNull(index)?.let { place(it, Tint.WHITE, unfold) } ?: ""
+
+    private fun place(text: String, tint: Tint, unfold: Unfold) =
+        HudPanel.place(unfold.text(font.draw(text), tint, HudPanel.reach(width, true)), font.width(text), LEFT, width)
 
     companion object {
         const val MAX_TEXT = 212
@@ -89,16 +91,16 @@ class NoticePanel(font: NoticeFont, kind: String, color: String, lines: List<Str
 
 /** 공지는 겹치지 않고 차례로 보인다. 메인 스레드가 [show]로 넣고, 렌더링 스레드는 [visible]만 읽는다. */
 class NoticeQueue(private val font: NoticeFont) {
-    private class Entry(val panel: NoticePanel, val from: Long, val until: Long)
+    class Entry(val panel: NoticePanel, val from: Long, val until: Long)
 
     @Volatile
     private var entries: List<Entry> = emptyList()
 
     /** @param type Core 공지 종류 키. 시스템 알림은 자주 오므로 채팅에만 남긴다. */
     fun show(type: String, message: String, now: Long) {
-        val (kind, color) = when (type) {
-            "notice" -> "공지" to HudPanel.ORANGE
-            "alert" -> "경고" to HudPanel.RED
+        val (kind, tint) = when (type) {
+            "notice" -> "공지" to Tint.ORANGE
+            "alert" -> "경고" to Tint.RED
             else -> return
         }
         val lines = font.wrap(message, NoticePanel.MAX_TEXT, NoticePanel.MAX_LINES)
@@ -107,10 +109,10 @@ class NoticeQueue(private val font: NoticeFont) {
         if (waiting.size >= MAX_WAITING) return // 채팅에는 그대로 남아 있다
         val from = waiting.lastOrNull()?.until ?: now
         val length = (4_000L + lines.sumOf(String::length) * 70L).coerceIn(5_000L, 10_000L)
-        entries = waiting + Entry(NoticePanel(font, kind, color, lines), from, from + length)
+        entries = waiting + Entry(NoticePanel(font, kind, tint, lines), from, from + length)
     }
 
-    fun visible(now: Long): NoticePanel? = entries.firstOrNull { now >= it.from && now < it.until }?.panel
+    fun visible(now: Long): Entry? = entries.firstOrNull { now >= it.from && now < it.until }
 
     companion object {
         const val MAX_WAITING = 5

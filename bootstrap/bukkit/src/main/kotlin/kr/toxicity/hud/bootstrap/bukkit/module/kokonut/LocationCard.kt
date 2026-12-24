@@ -2,18 +2,14 @@ package kr.toxicity.hud.bootstrap.bukkit.module.kokonut
 
 /** 입장 알림 카드: 화면 왼쪽 끝의 하늘색 선, 큰 제목, 구조물이 있으면 아래에 작은 하늘색 글자. */
 class LocationCard(place: Place) {
-    val title: String
-    val subtitle: String
-    val panel: String
+    private val name = titleFont.wrap(place.title, MAX_TEXT, 1).firstOrNull() ?: ""
+    private val structure = place.subtitle?.let { textFont.wrap(it, MAX_TEXT, 1).firstOrNull() }
+    private val width = maxOf(titleFont.width(name), structure?.let(textFont::width) ?: 0).let { if (it == 0) 0 else it + PADDING }
 
-    init {
-        val name = titleFont.wrap(place.title, MAX_TEXT, 1).firstOrNull() ?: ""
-        val structure = place.subtitle?.let { textFont.wrap(it, MAX_TEXT, 1).firstOrNull() }
-        title = titleFont.draw(name)
-        subtitle = structure?.let(textFont::draw) ?: ""
-        val text = maxOf(titleFont.width(name), structure?.let(textFont::width) ?: 0)
-        panel = if (text == 0) "" else HudPanel.draw(if (structure == null) 0 else 1, text + PADDING, HudPanel.ACCENT, closed = false)
-    }
+    fun title(unfold: Unfold): String = unfold.text(titleFont.draw(name), Tint.WHITE, width)
+    fun subtitle(unfold: Unfold): String = unfold.text(structure?.let(textFont::draw) ?: "", Tint.ACCENT, width)
+    fun panel(unfold: Unfold): String =
+        if (width == 0) "" else HudPanel.draw(if (structure == null) 0 else 1, width, Tint.ACCENT, closed = false, centered = false, unfold)
 
     private companion object {
         const val MAX_TEXT = 200

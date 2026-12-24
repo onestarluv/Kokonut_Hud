@@ -40,6 +40,7 @@ object LocationNames {
         "lush_caves" to "무성한 동굴",
         "mangrove_swamp" to "맹그로브 늪",
         "meadow" to "목초지",
+        "misty_highlands" to "안개 고원",
         "mushroom_fields" to "버섯 들판",
         "nether_wastes" to "네더 황무지",
         "ocean" to "바다",
@@ -89,6 +90,7 @@ object LocationNames {
         "ocean_ruin_cold" to "바다 폐허",
         "ocean_ruin_warm" to "바다 폐허",
         "pillager_outpost" to "약탈자 전초기지",
+        "ruined_watchtower" to "무너진 감시탑",
         "shipwreck" to "난파선",
         "shipwreck_beached" to "난파선",
         "stronghold" to "요새",
@@ -100,13 +102,14 @@ object LocationNames {
     /** 너무 작거나 땅속에 묻혀 있어 배너로 알릴 가치가 없는 구조물. */
     private val hiddenStructures = setOf("buried_treasure", "nether_fossil")
 
-    fun biome(key: String): String = biomes[path(key)] ?: fallback(key)
+    fun biome(key: String): String = biomes[path(key)] ?: TestPackNames.biomes[path(key)] ?: fallback(key)
 
     /** 표시하지 않는 구조물이면 null. */
     fun structure(key: String): String? {
         val path = path(key)
         if (path in hiddenStructures) return null
         structures[path]?.let { return it }
+        TestPackNames.structure(path)?.let { return it }
         return when {
             path.startsWith("village_") -> "마을"
             path.startsWith("ruined_portal") -> "폐허가 된 차원문"

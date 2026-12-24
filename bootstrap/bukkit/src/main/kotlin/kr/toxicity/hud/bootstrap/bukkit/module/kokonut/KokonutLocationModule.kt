@@ -27,7 +27,7 @@ import java.util.logging.Level
  * 위치 배너 플레이스홀더: [location_panel](판), [location_title], [location_subtitle], [location_lines](0·1·2).
  *
  * - Kokonut_Guard 영역에 들어서면 영역 이름(`kokonut-hud` 플래그 값, 없으면 영역 ID)을 알린다(어느 월드든, 야생보다 우선).
- * - 이름이 `wild`로 시작하는 월드에서는 바이옴(제목)과 플레이어가 들어가 있는 구조물(부제)을 알린다.
+ * - 이름이 `wild`로 시작하는 월드와 시험 차원(`kokonut_test:`)에서는 바이옴(제목)과 플레이어가 들어가 있는 구조물(부제)을 알린다.
  *
  * 서버에 접속할 때마다 화면이 열린 뒤 지금 있는 곳을 한 번 알린다([ArrivalGate]).
  * 10틱마다 메인 스레드에서 위치를 확인하고, 렌더링 스레드는 [LocationBanner]가 공개한 값만 읽는다.
@@ -38,12 +38,12 @@ class KokonutLocationModule : BukkitModule {
     override val booleans: Map<String, HudPlaceholder<Boolean>> = emptyMap()
 
     override val strings: Map<String, HudPlaceholder<String>> = mapOf(
-        "panel" to placeholder { it?.card?.panel ?: "" },
-        "title" to placeholder { it?.card?.title ?: "" },
-        "subtitle" to placeholder { it?.card?.subtitle ?: "" },
+        "panel" to text { panel(it) },
+        "title" to text { title(it) },
+        "subtitle" to text { subtitle(it) },
     )
     override val numbers: Map<String, HudPlaceholder<Number>> = mapOf(
-        "lines" to placeholder { it?.lines ?: 0 },
+        "lines" to HudPlaceholder.of { _, _ -> Function { LocationTracker.display(it.uuid())?.place?.lines ?: 0 } },
     )
 
     override fun start() {
@@ -54,16 +54,24 @@ class KokonutLocationModule : BukkitModule {
             if (event is PlayerClientLoadedWorldEvent) LocationTracker.loaded(event.player)
         }, plugin)
         manager.registerEvent(PlayerQuitEvent::class.java, listener, EventPriority.MONITOR, { _, event ->
-            if (event is PlayerQuitEvent) LocationTracker.left(event.player)
+            if (event is PlayerQuitEvent) {
+                LocationTracker.left(event.player)
+                clock.forget(event.player.uniqueId)
+            }
         }, plugin)
         Bukkit.getOnlinePlayers().forEach(LocationTracker::loaded)
         Bukkit.getScheduler().runTaskTimer(plugin, Runnable { LocationTracker.tick() }, 20L, 10L)
     }
 
-    private fun <T : Any> placeholder(select: (Place?) -> T): HudPlaceholder<T> =
-        HudPlaceholder.of { _, _ ->
-            Function { player -> select(LocationTracker.visible(player.uuid())) }
+    private val clock = UnfoldClock()
+
+    private fun text(select: LocationCard.(Unfold) -> String): HudPlaceholder<String> = HudPlaceholder.of { _, _ ->
+        Function { player ->
+            LocationTracker.display(player.uuid())?.let {
+                it.place.card.select(clock.state(player.uuid(), it, System.currentTimeMillis(), it.until - UnfoldClock.CLOSE_MILLIS, player.gameTick()))
+            } ?: ""
         }
+    }
 }
 
 object LocationTracker {
@@ -78,7 +86,7 @@ object LocationTracker {
         banners.remove(player.uniqueId)
     }
 
-    fun visible(uuid: UUID): Place? = banners[uuid]?.visible(System.currentTimeMillis())
+    fun display(uuid: UUID): LocationBanner.Display? = banners[uuid]?.display(System.currentTimeMillis())
 
     fun tick() {
         val now = System.currentTimeMillis()
@@ -103,7 +111,7 @@ object LocationTracker {
         val location = player.location
         GuardRegions.title(location)?.let { return Place(it, region = true) }
         val world = location.world ?: return null
-        if (!world.name.startsWith("wild", ignoreCase = true)) return null
+        if (!world.name.startsWith("wild", ignoreCase = true) && world.key.namespace != "kokonut_test") return null
         val biome = world.getBiome(location.blockX, location.blockY, location.blockZ)
         val biomeKey = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).getKey(biome)?.asString() ?: return null
         return Place(LocationNames.biome(biomeKey), structureAt(location))

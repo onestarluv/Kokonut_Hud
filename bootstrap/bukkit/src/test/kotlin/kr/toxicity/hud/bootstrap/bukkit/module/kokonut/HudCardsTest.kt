@@ -2,6 +2,7 @@ package kr.toxicity.hud.bootstrap.bukkit.module.kokonut
 
 import net.kyori.adventure.text.Component
 import java.awt.Rectangle
+import java.awt.image.BufferedImage
 import java.io.File
 import java.util.UUID
 import javax.imageio.ImageIO
@@ -17,14 +18,14 @@ class HudCardsTest {
     private val font = NoticeFont.load()
     private val player = UUID(0, 1)
 
-    private fun location(place: Place) = place.card.run { mapOf("location_panel" to panel, "location_title" to title, "location_subtitle" to subtitle) }
+    private fun location(place: Place, unfold: Unfold = Unfold.OPEN) = place.card.run { mapOf("location_panel" to panel(unfold), "location_title" to title(unfold), "location_subtitle" to subtitle(unfold)) }
 
-    private fun notice(type: String, text: String) = NoticeQueue(font).apply { show(type, text, 0) }.visible(0)!!.let {
-        mapOf("notice_panel" to it.panel, "notice_title" to it.title, "notice_line1" to it.line(0), "notice_line2" to it.line(1), "notice_line3" to it.line(2))
+    private fun notice(type: String, text: String, unfold: Unfold = Unfold.OPEN) = NoticeQueue(font).apply { show(type, text, 0) }.visible(0)!!.panel.let {
+        mapOf("notice_panel" to it.panel(unfold), "notice_title" to it.title(unfold)) + (0..2).associate { line -> "notice_line${line + 1}" to it.line(line, unfold) }
     }
 
-    private fun system(text: String) = SystemMessages(font).apply { show(player, text, 0) }.visible(player, 0)!!.let {
-        mapOf("system_panel" to it.panel) + (0..3).associate { slot -> "system_line${slot + 1}" to it.line(slot) }
+    private fun system(text: String, unfold: Unfold = Unfold.OPEN) = SystemMessages(font).apply { show(player, text, 0) }.visible(player, 0)!!.panel.let {
+        mapOf("system_panel" to it.panel(unfold)) + (0..3).associate { slot -> "system_line${slot + 1}" to it.line(slot, unfold) }
     }
 
     /** Every text stays on its panel with room to spare; returns the panel. */
@@ -44,7 +45,7 @@ class HudCardsTest {
             assertEquals(0, panel.x); assertEquals(28, panel.y)
             assertEquals(if (place.subtitle == null) 20 else 31, panel.height)
         }
-        assertEquals("", Place("🎉").card.panel)
+        assertEquals("", Place("🎉").card.panel(Unfold.OPEN))
     }
 
     @Test fun noticeLinesShareTheirLeftEdge() {
@@ -107,6 +108,8 @@ class HudCardsTest {
         assertEquals("첫 줄\n둘째 줄", SystemMessages.plain(Component.text("첫 줄").append(Component.newline()).append(Component.text("둘째 줄"))))
     }
 
+    private data class Card(val set: Int, val id: Int, val hud: String, val values: Map<String, String>)
+
     /** Not a check: -Dhud.preview=<folder> writes transparent pictures for tools/hud_preview.py. */
     @Test fun preview() {
         val folder = File(System.getProperty("hud.preview") ?: "build/hud-preview").apply { mkdirs() }
@@ -120,6 +123,26 @@ class HudCardsTest {
             draw("location_hud", location(Place("평원", "약탈자 전초기지")))
             draw("notice_hud", notice("alert", "5분 뒤 서버가 재시작됩니다.\n안전한 곳으로 이동해 주세요."))
             draw("system_hud", system("근처 6칸에 다른 과수가 있어 심을 수 없습니다.\n과수끼리는 10칸 이상 띄워 주세요.\n복숭아, 오렌지, 레몬, 키위 나무가\n모두 과수에 들어갑니다."))
+        }
+        // Glyphs for tools/UnfoldPreview.java: opening from tick 100, still, closing from tick 200.
+        val pictures = LinkedHashMap<BufferedImage, Int>()
+        val lines = ArrayList<String>()
+        for ((state, unfold) in listOf(Unfold(100, false), Unfold.OPEN, Unfold(200, true)).withIndex()) for ((set, id, hud, values) in listOf(
+            Card(1, 101, "location_hud", location(Place("에고 아일랜드", region = true), unfold)),
+            Card(1, 102, "notice_hud", notice("notice", "잠시 후 서버 점검이 시작됩니다.", unfold)),
+            Card(1, 103, "system_hud", system("이 지역의 동물은 잡을 수 없습니다.", unfold)),
+            Card(2, 101, "location_hud", location(Place("평원", "약탈자 전초기지"), unfold)),
+            Card(2, 102, "notice_hud", notice("alert", "5분 뒤 서버가 재시작됩니다.\n안전한 곳으로 이동해 주세요.", unfold)),
+            Card(2, 103, "system_hud", system("근처 6칸에 다른 과수가 있어 심을 수 없습니다.\n과수끼리는 10칸 이상 띄워 주세요.", unfold)))) {
+            val quads = ArrayList<HudScreen.Quad>()
+            HudScreen(1, 1, origin = true).apply { this.quads = quads }.draw(hud, values)
+            for (q in quads) lines += "$set $state $id ${q.x} ${q.y} ${q.scale} ${"%08X".format(q.argb)} ${pictures.getOrPut(q.image) { pictures.size }}"
+        }
+        File(folder, "glyphs").apply { deleteRecursively(); mkdirs() }.let { glyphs ->
+            for ((picture, index) in pictures) ImageIO.write(BufferedImage(picture.width, picture.height, BufferedImage.TYPE_INT_ARGB).apply {
+                createGraphics().drawImage(picture, 0, 0, null)
+            }, "png", File(glyphs, "$index.png"))
+            File(glyphs, "quads.txt").writeText(lines.joinToString("\n"))
         }
     }
 }

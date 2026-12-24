@@ -33,7 +33,8 @@ class ArrivalGate(private val delayMillis: Long = 1_000) {
  * 한 플레이어의 위치 배너 상태. 메인 스레드에서 [sample]로 갱신하고, HUD 렌더링 스레드는 [visible]만 읽는다.
  *
  * - 영역은 들어서는 즉시, 야생 바이옴·구조물은 [settleMillis] 동안 그대로일 때 알린다(강을 건널 때마다 깜빡이지 않도록).
- * - 영역은 들어설 때마다 알린다. 야생 바이옴·구조물은 [repeatMillis] 안에 다시 들어와도 다시 알리지 않는다(강·경계를 오갈 때 반복 방지).
+ * - 영역은 들어설 때마다 알린다. 야생은 다른 곳을 알린 뒤라면 방금 있던 곳으로 돌아와도 다시 알리고(앞 배너가 떠 있어도 바꾼다),
+ *   마지막으로 알린 곳에 그대로 돌아오거나 같은 바이옴 안에서 구조물만 벗어나면 [repeatMillis] 동안 알리지 않는다.
  * - 배너는 [showMillis] 동안 보인다.
  */
 class LocationBanner(
@@ -41,13 +42,14 @@ class LocationBanner(
     private val settleMillis: Long = 1_000,
     private val repeatMillis: Long = 30_000,
 ) {
-    private class Display(val place: Place, val until: Long)
+    class Display(val place: Place, val until: Long)
 
     private var sampled = false
     private var candidate: Place? = null
     private var candidateSince = 0L
     private var current: Place? = null
-    private val announced = LinkedHashMap<Place, Long>()
+    private var last: Place? = null
+    private var lastAt = 0L
 
     @Volatile
     private var display: Display? = null
@@ -63,14 +65,15 @@ class LocationBanner(
         if (place == current || (!immediate && now - candidateSince < settleMillis)) return null
         current = place
         if (place == null) return null
-        val last = announced[place]
-        if (!place.region && last != null && now - last < repeatMillis) return null
-        announced.remove(place)
-        announced[place] = now
-        if (announced.size > 16) announced.entries.removeIf { now - it.value >= repeatMillis }
+        val same = place == last || (place.subtitle == null && last?.region == false && place.title == last?.title)
+        if (!place.region && same && now - lastAt < repeatMillis) return null
+        last = place
+        lastAt = now
         display = Display(place, now + showMillis)
         return place
     }
 
-    fun visible(now: Long): Place? = display?.takeIf { now < it.until }?.place
+    fun display(now: Long): Display? = display?.takeIf { now < it.until }
+
+    fun visible(now: Long): Place? = display(now)?.place
 }

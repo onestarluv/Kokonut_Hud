@@ -61,6 +61,7 @@ location_card:
       scale: 1.0
       color: "#FFFFFF"
       outline: false
+      properties: [unfold]
     2:
       name: notice_font
       pattern: "[location_title]"
@@ -69,14 +70,16 @@ location_card:
       scale: 1.0
       color: "#FFFFFF"
       outline: "FF0A1118"
+      properties: [unfold]
     3:
       name: notice_font
       pattern: "[location_subtitle]"
       x: 8
       y: 17
       scale: 0.75
-      color: "#8FD3FF"
+      color: "#FFFFFF"
       outline: "FF0A1118"
+      properties: [unfold]
 # 영기 축적 게이지: 영기 축적 인챈트 낚싯대를 손에 들었을 때만([fishing_aura_visible] == 1) 핫바 오른쪽에 표시합니다.
 # 세로 틀 13x52(위 기포 아이콘 + 세로 홈), 채움 5x33을 홈 안쪽 x 4, y 16에 겹치고 아래에서 위로 찹니다. 값은 Kokonut-Fishing이 0.25초마다 갱신합니다.
 fishing_aura_gauge:
@@ -420,6 +423,7 @@ notice_card:
       scale: 1.0
       color: "#FFFFFF"
       outline: false
+      properties: [unfold]
     2:
       name: notice_font
       pattern: "[notice_title]"
@@ -428,6 +432,7 @@ notice_card:
       scale: 0.75
       color: "#FFFFFF"
       outline: "FF0A1118"
+      properties: [unfold]
     3:
       name: notice_font
       pattern: "[notice_line1]"
@@ -436,6 +441,7 @@ notice_card:
       scale: 0.75
       color: "#FFFFFF"
       outline: "FF0A1118"
+      properties: [unfold]
     4:
       name: notice_font
       pattern: "[notice_line2]"
@@ -444,6 +450,7 @@ notice_card:
       scale: 0.75
       color: "#FFFFFF"
       outline: "FF0A1118"
+      properties: [unfold]
     5:
       name: notice_font
       pattern: "[notice_line3]"
@@ -452,6 +459,7 @@ notice_card:
       scale: 0.75
       color: "#FFFFFF"
       outline: "FF0A1118"
+      properties: [unfold]
 # 시스템 메시지: 핫바 위. Core MessageUtil.sendActionBar의 글을 최대 4줄로 표시합니다. 판 그림은 아래를 맞춰 두어 줄이 늘면 위로 자랍니다.
 system_message:
   offset: center
@@ -470,6 +478,7 @@ system_message:
       scale: 1.0
       color: "#FFFFFF"
       outline: false
+      properties: [unfold]
     2:
       name: notice_font
       pattern: "[system_line1]"
@@ -478,6 +487,7 @@ system_message:
       scale: 0.75
       color: "#FFFFFF"
       outline: "FF0A1118"
+      properties: [unfold]
     3:
       name: notice_font
       pattern: "[system_line2]"
@@ -486,6 +496,7 @@ system_message:
       scale: 0.75
       color: "#FFFFFF"
       outline: "FF0A1118"
+      properties: [unfold]
     4:
       name: notice_font
       pattern: "[system_line3]"
@@ -494,6 +505,7 @@ system_message:
       scale: 0.75
       color: "#FFFFFF"
       outline: "FF0A1118"
+      properties: [unfold]
     5:
       name: notice_font
       pattern: "[system_line4]"
@@ -502,3 +514,4 @@ system_message:
       scale: 0.75
       color: "#FFFFFF"
       outline: "FF0A1118"
+      properties: [unfold]

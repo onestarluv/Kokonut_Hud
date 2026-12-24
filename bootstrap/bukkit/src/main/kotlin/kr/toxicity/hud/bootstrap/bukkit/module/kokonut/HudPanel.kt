@@ -5,6 +5,7 @@ package kr.toxicity.hud.bootstrap.bukkit.module.kokonut
  * 글리프는 다음 글자까지 1px을 띄우므로 조각마다 `<shift:-1>`로 되돌린다.
  *
  * @param row 높이별 줄(그림의 줄 순서)
+ * @param centered true면 가운데에서 양옆으로, 아니면 왼쪽 끝에서 오른쪽으로 펼쳐진다
  * @param closed true면 옅어지는 끝 대신 오른쪽에도 선을 그린다
  */
 object HudPanel {
@@ -14,25 +15,30 @@ object HudPanel {
     const val BAR = 2
     const val TAIL = 64
 
-    const val ACCENT = "#8FD3FF"
-    const val ORANGE = "#F59A23"
-    const val RED = "#FF8F86"
+    /** 펼침이 시작되는 곳에서 판 끝까지. */
+    fun reach(width: Int, centered: Boolean) = if (centered) width / 2 else width
 
-    fun draw(row: Int, width: Int, color: String, closed: Boolean): String {
+    fun draw(row: Int, width: Int, tint: Tint, closed: Boolean, centered: Boolean, unfold: Unfold): String {
         var left = width - BAR - if (closed) BAR else TAIL
         require(left >= 0) { "panel too narrow: $width" }
+        val reach = reach(width, centered)
+        val body = unfold.color(if (closed) Part.CLOSED_PANEL else Part.PANEL, if (closed) Tint.ACCENT else Tint.WHITE, reach) // 닫힌 판은 셰이더가 늘 흰색으로 칠한다. 0이면 Kokonut_UI의 테두리 색(coreRim)과 겹칠 수 있다
+        val edge = unfold.color(if (centered) Part.EDGE else Part.PANEL, tint, reach)
         return buildString {
             fun piece(column: Int) = append(LETTERS[row * COLUMNS + column]).append("<shift:-1>")
             fun bar() {
-                append("<color:$color>")
+                append("<color:$edge>")
                 append(LETTERS[row * COLUMNS]).append("</color><shift:-1>")
             }
             bar()
+            append("<color:$body>")
             for ((index, size) in PIECES.withIndex()) while (left >= size) {
                 piece(index + 1)
                 left -= size
             }
-            if (closed) bar() else piece(COLUMNS - 1)
+            if (!closed) piece(COLUMNS - 1)
+            append("</color>")
+            if (closed) bar()
         }
     }
 

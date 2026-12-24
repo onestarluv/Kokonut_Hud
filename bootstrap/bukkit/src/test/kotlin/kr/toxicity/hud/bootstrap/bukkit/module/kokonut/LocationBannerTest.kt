@@ -44,16 +44,37 @@ class LocationBannerTest {
         assertEquals(market, banner.visible(10_000))
     }
 
-    @Test fun reenteringWildPlaceSoonIsNotAnnouncedAgain() {
+    @Test fun returningWhileTheNextBannerIsUpIsAnnounced() {
         val banner = LocationBanner()
         banner.sample(plains, 0)
-        banner.sample(market, 5_000)
-        banner.sample(plains, 10_000)
-        banner.sample(plains, 11_000)
-        assertNull(banner.sample(plains, 11_500))
-        banner.sample(market, 20_000)
-        banner.sample(plains, 31_000)
-        assertEquals(plains, banner.sample(plains, 32_000))
+        banner.sample(river, 2_000)
+        assertEquals(river, banner.sample(river, 3_000))
+        banner.sample(plains, 4_000)
+        assertEquals(river, banner.visible(4_500))
+        assertEquals(plains, banner.sample(plains, 5_000))
+        assertEquals(plains, banner.visible(10_999))
+        assertNull(banner.visible(11_000))
+    }
+
+    @Test fun returningToTheLastAnnouncedWildPlaceSoonIsNotAnnouncedAgain() {
+        val banner = LocationBanner()
+        banner.sample(plains, 0)
+        banner.sample(null, 5_000)
+        banner.sample(plains, 6_000)
+        assertNull(banner.sample(plains, 7_000))
+        banner.sample(null, 20_000)
+        banner.sample(plains, 30_000)
+        assertEquals(plains, banner.sample(plains, 31_000))
+    }
+
+    @Test fun leavingAStructureDoesNotRepeatTheBiome() {
+        val banner = LocationBanner()
+        val village = Place("평원", "마을")
+        banner.sample(village, 0)
+        banner.sample(plains, 2_000)
+        assertNull(banner.sample(plains, 3_000))
+        banner.sample(river, 4_000)
+        assertEquals(river, banner.sample(river, 5_000))
     }
 
     @Test fun sampleReportsTheMomentOfAnnouncementOnce() {
@@ -83,9 +104,18 @@ class LocationBannerTest {
         assertEquals(2, Place("평원", "마을").lines)
     }
 
+    @Test fun everyNameCanBeDrawn() {
+        val title = NoticeFont.loadTitle(); val text = NoticeFont.load()
+        for (name in TestPackNames.biomes.values) assertEquals(listOf(name), title.wrap(name, 200, 1))
+        for (name in TestPackNames.structureNames) assertEquals(listOf(name), text.wrap(name, 200, 1))
+    }
+
     @Test fun namesAreKoreanWithReadableFallback() {
         assertEquals("평원", LocationNames.biome("minecraft:plains"))
-        assertEquals("cherry valley", LocationNames.biome("terralith:cherry_valley"))
+        assertEquals("cherry valley", LocationNames.biome("other:cherry_valley"))
+        assertEquals("달빛 계곡", LocationNames.biome("terralith:moonlight_valley"))
+        assertEquals("선술집", LocationNames.structure("nova_structures:tavern_oak"))
+        assertEquals("마을", LocationNames.structure("nova_structures:village_birch"))
         assertEquals("마을", LocationNames.structure("minecraft:village_snowy"))
         assertEquals("폐허가 된 차원문", LocationNames.structure("minecraft:ruined_portal_mountain"))
         assertNull(LocationNames.structure("minecraft:buried_treasure"))

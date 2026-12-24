@@ -9,17 +9,22 @@ import kotlin.math.roundToInt
  * Draws a text layout the way BetterHud and the client do, from the bundled yml and pictures: glyph advance = ink width x
  * scale + 1, `<shift>` tags, whole elements centred by their width. [SCALE] picture pixels are one GUI pixel.
  */
-class HudScreen(val width: Int, val height: Int) {
+class HudScreen(val width: Int, val height: Int, private val origin: Boolean = false) {
     class Glyph(val image: BufferedImage, val advance: Int)
+    /** One glyph as the client sends it to the graphics card: [x] and [y] from the layout's anchor, [argb] the vertex colour. */
+    class Quad(val image: BufferedImage, val x: Int, val y: Int, val scale: Double, val argb: Int)
     class Drawn(val name: String, val left: Int, val width: Int, val ink: java.awt.Rectangle?)
 
     val image = BufferedImage(width * SCALE, height * SCALE, BufferedImage.TYPE_INT_ARGB)
 
+    /** Set to collect the glyphs for tools/UnfoldPreview.java instead of painting them. */
+    var quads: MutableList<Quad>? = null
+
     fun draw(hud: String, values: Map<String, String>): List<Drawn> {
         val entry = ((huds[hud] as Map<*, *>)["layouts"] as Map<*, *>).values.single() as Map<*, *>
         val gui = entry["gui"] as Map<*, *>; val pixel = entry["pixel"] as Map<*, *>
-        val x = width * (gui["x"] as Int) / 100 + pixel["x"] as Int
-        val y = height * (gui["y"] as Int) / 100 + pixel["y"] as Int
+        val x = (if (origin) 0 else width * (gui["x"] as Int) / 100) + pixel["x"] as Int
+        val y = (if (origin) 0 else height * (gui["y"] as Int) / 100) + pixel["y"] as Int
         val layout = layouts[entry["name"]] as Map<*, *>
         return (layout["texts"] as Map<*, *>).values.map { it as Map<*, *> }.map { text ->
             val pattern = (text["pattern"] as String).removeSurrounding("[", "]")
@@ -41,6 +46,8 @@ class HudScreen(val width: Int, val height: Int) {
                     tag.startsWith("shift:") -> cursor += tag.drop(6).toInt()
                     tag.startsWith("color:#") -> color = tag.drop(7).toInt(16)
                     tag == "/color" -> color = base
+                    tag.startsWith("shadow:#") -> check(tag == "shadow:#%06XFE".format(color)) { tag }
+                    tag == "/shadow" -> {}
                     else -> error("unknown tag $tag")
                 }
                 i += tag.length + 2
@@ -48,15 +55,28 @@ class HudScreen(val width: Int, val height: Int) {
             }
             if (value[i] == '\\') i++
             val glyph = glyph(text["name"] as String, value[i++], scale)
-            glyphs += Triple(glyph, cursor, color)
+            glyphs += Triple(glyph, cursor, if (quads == null) steady(color) else color)
             cursor += glyph.advance
         }
         val left = if (center) x - cursor / 2 else x
         val shadow = (text["outline"] as? String)?.toLong(16)?.toInt()
+        quads?.let {
+            for ((glyph, at, code) in glyphs) {
+                if (shadow != null) it += Quad(glyph.image, left + at + 1, y + 1, scale, 0xFE shl 24 or code)
+                it += Quad(glyph.image, left + at, y, scale, 0xFF shl 24 or code)
+            }
+            return Drawn(name, left, cursor, null)
+        }
         var ink: java.awt.Rectangle? = null
         if (shadow != null) for ((glyph, at, _) in glyphs) paint(glyph.image, left + at + 1, y + 1, scale, shadow and 0xFFFFFF)
         for ((glyph, at, tint) in glyphs) paint(glyph.image, left + at, y, scale, tint)?.let { ink = ink?.union(it) ?: it }
         return Drawn(name, left, cursor, ink)
+    }
+
+    /** The colour the shader paints for a code of [Unfold.OPEN]. */
+    private fun steady(code: Int): Int {
+        check(code shr 14 == Unfold.STEADY && code and 0x2000 == 0) { "not a steady unfold code: %06X".format(code) }
+        return if (code shr 6 and 3 == Part.CLOSED_PANEL.ordinal) 0xFFFFFF else Tint.entries[code shr 11 and 3].color.drop(1).toInt(16)
     }
 
     /** @return painted area in GUI pixels, rounded outwards */

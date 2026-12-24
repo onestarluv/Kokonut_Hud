@@ -23,5 +23,20 @@ class PanelTextWidthTest {
         assertEquals(2 + 64 + 32 + 64, width("<color:#8FD3FF>A</color><shift:-1>B<shift:-1>C<shift:-1>I<shift:-1>"))
         assertEquals(162, width("<shift:9>가가가<shift:129>"))
         assertEquals(162, width("<shift:9><color:#F59A23>가가가</color><shift:129>"))
+        assertEquals(162, width("<shift:9><color:#F59A23><shadow:#F59A23FE>가가가</shadow></color><shift:129>"))
+    }
+
+    /** The shader tells a shadow by its opacity (254), and the layout's own shadow colour must not replace the code. */
+    @Test fun shadowCodeOverridesTheLayoutsShadow() {
+        val glyphs = mini.deserialize("<color:#F59A23><shadow:#F59A23FE>가</shadow></color>")
+        val text = (glyphs as Component).split(SplitOption(Int.MAX_VALUE, 0, false)) { 8 }.single().shadow(0xFF0A1118.toInt())
+        val found = ArrayList<Int?>()
+        fun walk(part: Component, shadow: Int?) {
+            val own = part.shadowColor()?.value() ?: shadow
+            if (part is net.kyori.adventure.text.TextComponent && part.content().isNotEmpty()) found += own
+            part.children().forEach { walk(it, own) }
+        }
+        walk(text.component.build().compact(), null)
+        assertEquals(listOf<Int?>(0xFEF59A23.toInt()), found)
     }
 }

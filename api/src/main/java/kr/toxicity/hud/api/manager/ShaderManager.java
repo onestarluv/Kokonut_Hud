@@ -148,49 +148,21 @@ public interface ShaderManager {
         }
 
         /**
-         * Reads the all line of shader file.
+         * Reads all lines of the shader file bundled in the plugin jar.
+         * The shader has to match the code that writes the glyph colours, so copies that older versions left in the data
+         * folder (shaders/) are not used.
          * @return all line.
          */
         public @NotNull List<String> lines(@NotNull String overlay) {
-            var bootstrap = BetterHudAPI.inst().bootstrap();
-            var dataFolder = bootstrap.dataFolder();
-            var shaderLocation = new File(dataFolder, "shaders/" + overlay);
-            if (!shaderLocation.exists() && !shaderLocation.mkdirs()) {
-                bootstrap.logger().warn("Unable to create folder BetterHud/shaders.");
+            var path = "shaders/" + overlay + "/text." + extension;
+            try (
+                    var stream = Objects.requireNonNull(BetterHudAPI.inst().bootstrap().resource(path), "Unknown resource: " + path);
+                    var reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))
+            ) {
+                return reader.lines().toList();
+            } catch (IOException e) {
+                throw new UncheckedIOException("Unable to read " + path, e);
             }
-            var fileName = "text." + extension;
-            var dataFile = new File(shaderLocation, fileName);
-            var lines = new ArrayList<String>();
-            if (!dataFile.exists()) {
-                try (
-                        var resourceStream = Objects.requireNonNull(bootstrap.resource("shaders/" + overlay + "/" + fileName), "Unknown resource: shaders/" + overlay + "/" + extension);
-                        var fileStream = new FileOutputStream(dataFile);
-                        var bufferedFileStream = new BufferedOutputStream(fileStream)
-                ) {
-                    var bytes = resourceStream.readAllBytes();
-                    bufferedFileStream.write(bytes);
-                    String line;
-                    try (var read = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(bytes), StandardCharsets.UTF_8))) {
-                        while ((line = read.readLine()) != null) {
-                            lines.add(line);
-                        }
-                    } catch (IOException e) {
-                        throw new RuntimeException("Unable to read a lines of stream.");
-                    }
-                } catch (IOException e) {
-                    throw new RuntimeException("plugin jar file has a problem.");
-                }
-            } else {
-                String line;
-                try (var read = new BufferedReader(new FileReader(dataFile, StandardCharsets.UTF_8))) {
-                    while ((line = read.readLine()) != null) {
-                        lines.add(line);
-                    }
-                } catch (IOException e) {
-                    throw new RuntimeException("Unable to read a lines of stream.");
-                }
-            }
-            return lines;
         }
     }
 }

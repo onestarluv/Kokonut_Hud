@@ -20,6 +20,11 @@ uniform sampler2D Sampler0;
 layout(location = 2) in vec4 vertexColor;
 layout(location = 3) in vec2 texCoord0;
 
+#ifdef IS_GUI
+layout(location = 5) in float unfoldX;
+layout(location = 6) flat in vec4 unfoldClip;
+#endif
+
 #ifndef OIT_ALPHA_ONLY
 layout(location = 0) out vec4 fragColor;
 #endif
@@ -55,6 +60,11 @@ void main() {
     vec4 color = texColor * vertexColor * ColorModulator;
 
     #GenerateOtherMainMethod
+
+#ifdef IS_GUI
+    if (unfoldX < unfoldClip.x || unfoldX > unfoldClip.y) discard;
+    color.a *= unfoldClip.w * clamp((unfoldClip.y - unfoldX) / unfoldClip.z, 0.0, 1.0);
+#endif
 
     if (color.a < 0.1) {
         discard;

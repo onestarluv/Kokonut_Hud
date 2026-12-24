@@ -10,6 +10,7 @@ import kr.toxicity.hud.bootstrap.bukkit.module.BukkitModule
 import org.bukkit.Bukkit
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
+import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.plugin.java.JavaPlugin
 import java.util.function.Function
 
@@ -20,20 +21,21 @@ import java.util.function.Function
  */
 class KokonutNoticeModule : BukkitModule {
     private val queue = NoticeQueue(NoticeFont.load())
+    private val clock = UnfoldClock()
 
     override val triggers: Map<String, (YamlObject) -> HudBukkitEventTrigger<*>> = emptyMap()
     override val listeners: Map<String, (YamlObject) -> (UpdateEvent) -> HudListener> = emptyMap()
     override val booleans: Map<String, HudPlaceholder<Boolean>> = emptyMap()
 
     override val strings: Map<String, HudPlaceholder<String>> = mapOf(
-        "panel" to placeholder { it?.panel ?: "" },
-        "title" to placeholder { it?.title ?: "" },
-        "line1" to placeholder { it?.line(0) ?: "" },
-        "line2" to placeholder { it?.line(1) ?: "" },
-        "line3" to placeholder { it?.line(2) ?: "" },
+        "panel" to text { panel(it) },
+        "title" to text { title(it) },
+        "line1" to text { line(0, it) },
+        "line2" to text { line(1, it) },
+        "line3" to text { line(2, it) },
     )
     override val numbers: Map<String, HudPlaceholder<Number>> = mapOf(
-        "visible" to placeholder { if (it == null) 0 else 1 },
+        "visible" to HudPlaceholder.of { _, _ -> Function { if (queue.visible(System.currentTimeMillis()) == null) 0 else 1 } },
     )
 
     override fun start() {
@@ -41,8 +43,17 @@ class KokonutNoticeModule : BukkitModule {
         Bukkit.getPluginManager().registerEvent(NoticeBroadcastEvent::class.java, object : Listener {}, EventPriority.MONITOR, { _, event ->
             if (event is NoticeBroadcastEvent) queue.show(event.type(), event.message(), System.currentTimeMillis())
         }, plugin)
+        Bukkit.getPluginManager().registerEvent(PlayerQuitEvent::class.java, object : Listener {}, EventPriority.MONITOR, { _, event ->
+            if (event is PlayerQuitEvent) clock.forget(event.player.uniqueId)
+        }, plugin)
     }
 
-    private fun <T : Any> placeholder(select: (NoticePanel?) -> T): HudPlaceholder<T> =
-        HudPlaceholder.of { _, _ -> Function { select(queue.visible(System.currentTimeMillis())) } }
+    private fun text(select: NoticePanel.(Unfold) -> String): HudPlaceholder<String> = HudPlaceholder.of { _, _ ->
+        Function { player ->
+            val now = System.currentTimeMillis()
+            queue.visible(now)?.let {
+                it.panel.select(clock.state(player.uuid(), it, now, it.until - UnfoldClock.CLOSE_MILLIS, player.gameTick()))
+            } ?: ""
+        }
+    }
 }
