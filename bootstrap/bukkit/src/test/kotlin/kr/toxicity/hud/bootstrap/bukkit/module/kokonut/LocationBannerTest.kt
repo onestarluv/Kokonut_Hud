@@ -13,8 +13,8 @@ class LocationBannerTest {
         val banner = LocationBanner()
         banner.sample(plains, 0)
         assertEquals(plains, banner.visible(0))
-        assertEquals(plains, banner.visible(3_999))
-        assertNull(banner.visible(4_000))
+        assertEquals(plains, banner.visible(5_999))
+        assertNull(banner.visible(6_000))
     }
 
     @Test fun regionIsAnnouncedOnEntryWithoutSettling() {
@@ -61,6 +61,21 @@ class LocationBannerTest {
         assertEquals(market, banner.sample(market, 0))
         assertNull(banner.sample(market, 500))
         assertNull(banner.sample(null, 1_000))
+    }
+
+    @Test fun arrivalWaitsForTheScreenOnEveryJoin() {
+        val gate = ArrivalGate()
+        val player = java.util.UUID(0, 1)
+        assertEquals(false, gate.open(player, 60_000)) // still loading terrain
+        gate.loaded(player, 60_000)
+        assertEquals(false, gate.open(player, 60_999))
+        assertEquals(true, gate.open(player, 61_000))
+        gate.loaded(player, 70_000) // changing worlds does not close it again
+        assertEquals(true, gate.open(player, 70_000))
+        gate.left(player)
+        assertEquals(false, gate.open(player, 71_000))
+        gate.loaded(player, 72_000)
+        assertEquals(true, gate.open(player, 73_000))
     }
 
     @Test fun twoLinesOnlyWithStructure() {

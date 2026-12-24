@@ -1,11 +1,32 @@
 package kr.toxicity.hud.bootstrap.bukkit.module.kokonut
 
+import java.util.UUID
+
 /** 위치 배너에 표시할 장소. [region]이면 영역 이름(한 줄), 아니면 바이옴 + 선택적 구조물(두 줄). */
 data class Place(val title: String, val subtitle: String? = null, val region: Boolean = false) {
     val lines: Int get() = if (subtitle == null) 1 else 2
 
     /** 화면에 그릴 글자. 렌더링 스레드가 매번 다시 만들지 않도록 한 번만 만든다. */
     val card: LocationCard by lazy { LocationCard(this) }
+}
+
+/**
+ * 접속한 플레이어의 화면이 보이기 시작했는지. 접속 직후에 알리면 지형을 불러오는 화면 뒤에서 배너 시간이 지나가 버린다.
+ * 화면이 열리고 [delayMillis] 뒤부터 위치를 확인하므로 접속할 때마다 지금 있는 곳을 알린다.
+ */
+class ArrivalGate(private val delayMillis: Long = 1_000) {
+    private val opensAt = HashMap<UUID, Long>()
+
+    /** 월드를 옮길 때도 불리지만 접속 후 첫 번째만 쓴다. */
+    fun loaded(player: UUID, now: Long) {
+        opensAt.putIfAbsent(player, now + delayMillis)
+    }
+
+    fun left(player: UUID) {
+        opensAt.remove(player)
+    }
+
+    fun open(player: UUID, now: Long): Boolean = opensAt[player]?.let { now >= it } ?: false
 }
 
 /**
@@ -16,7 +37,7 @@ data class Place(val title: String, val subtitle: String? = null, val region: Bo
  * - 배너는 [showMillis] 동안 보인다.
  */
 class LocationBanner(
-    private val showMillis: Long = 4_000,
+    private val showMillis: Long = 6_000,
     private val settleMillis: Long = 1_000,
     private val repeatMillis: Long = 30_000,
 ) {

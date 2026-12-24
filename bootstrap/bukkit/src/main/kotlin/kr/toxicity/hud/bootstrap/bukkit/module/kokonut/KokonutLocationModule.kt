@@ -1,5 +1,6 @@
 package kr.toxicity.hud.bootstrap.bukkit.module.kokonut
 
+import io.papermc.paper.event.player.PlayerClientLoadedWorldEvent
 import io.papermc.paper.registry.RegistryAccess
 import io.papermc.paper.registry.RegistryKey
 import kr.toxicity.hud.api.bukkit.trigger.HudBukkitEventTrigger
@@ -12,6 +13,9 @@ import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.SoundCategory
 import org.bukkit.entity.Player
+import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
+import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.plugin.java.JavaPlugin
 import java.lang.reflect.Method
 import java.util.UUID
@@ -25,6 +29,7 @@ import java.util.logging.Level
  * - Kokonut_Guard 영역에 들어서면 영역 이름(`kokonut-hud` 플래그 값, 없으면 영역 ID)을 알린다(어느 월드든, 야생보다 우선).
  * - 이름이 `wild`로 시작하는 월드에서는 바이옴(제목)과 플레이어가 들어가 있는 구조물(부제)을 알린다.
  *
+ * 서버에 접속할 때마다 화면이 열린 뒤 지금 있는 곳을 한 번 알린다([ArrivalGate]).
  * 10틱마다 메인 스레드에서 위치를 확인하고, 렌더링 스레드는 [LocationBanner]가 공개한 값만 읽는다.
  */
 class KokonutLocationModule : BukkitModule {
@@ -43,6 +48,15 @@ class KokonutLocationModule : BukkitModule {
 
     override fun start() {
         val plugin = JavaPlugin.getProvidingPlugin(KokonutLocationModule::class.java)
+        val listener = object : Listener {}
+        val manager = Bukkit.getPluginManager()
+        manager.registerEvent(PlayerClientLoadedWorldEvent::class.java, listener, EventPriority.MONITOR, { _, event ->
+            if (event is PlayerClientLoadedWorldEvent) LocationTracker.loaded(event.player)
+        }, plugin)
+        manager.registerEvent(PlayerQuitEvent::class.java, listener, EventPriority.MONITOR, { _, event ->
+            if (event is PlayerQuitEvent) LocationTracker.left(event.player)
+        }, plugin)
+        Bukkit.getOnlinePlayers().forEach(LocationTracker::loaded)
         Bukkit.getScheduler().runTaskTimer(plugin, Runnable { LocationTracker.tick() }, 20L, 10L)
     }
 
@@ -54,6 +68,15 @@ class KokonutLocationModule : BukkitModule {
 
 object LocationTracker {
     private val banners = ConcurrentHashMap<UUID, LocationBanner>()
+    private val arrivals = ArrivalGate()
+
+    fun loaded(player: Player) = arrivals.loaded(player.uniqueId, System.currentTimeMillis())
+
+    /** 바로 다시 접속해도 새로 알리도록 상태를 지운다. */
+    fun left(player: Player) {
+        arrivals.left(player.uniqueId)
+        banners.remove(player.uniqueId)
+    }
 
     fun visible(uuid: UUID): Place? = banners[uuid]?.visible(System.currentTimeMillis())
 
@@ -62,6 +85,7 @@ object LocationTracker {
         val online = HashSet<UUID>()
         for (player in Bukkit.getOnlinePlayers()) {
             online += player.uniqueId
+            if (!arrivals.open(player.uniqueId, now)) continue
             val place = try {
                 placeOf(player)
             } catch (e: RuntimeException) {
