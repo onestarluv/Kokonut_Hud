@@ -1,5 +1,5 @@
-# 재화 띠: 오른쪽으로 옅어지는 어두운 띠 190x15 + 왼쪽 끝 하늘색 선 2px + 9px 미니 아이콘 3개.
-# 원본 아이콘은 art/icons/*_mini.png, 생성: java tools/HudChips.java art/icons common-resources/default/assets/currency
+# 재화 띠: 오른쪽으로 옅어지는 어두운 띠 190x15 + 왼쪽 끝 하늘색 선 2px + 재화 아이콘 3개.
+# 원본 아이콘은 art/icons/{silver_hud,gold_hud,kokonut_mini}.png, 생성: java tools/HudChips.java art/icons common-resources/default/assets/currency
 currency_band:
   type: single
   file: currency/bar.png

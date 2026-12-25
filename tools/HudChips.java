@@ -6,19 +6,20 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 
 /**
- * Builds the currency HUD's band: a dark strip fading out to the right with a light-blue edge, and the three 9 x 9 mini
+ * Builds the currency HUD's band: a dark strip fading out to the right with a light-blue edge, and the three currency
  * icons on it. Drawn at its final size (HUD scale 1.0) so every pixel stays square.
  *
  * java tools/HudChips.java art/icons common-resources/default/assets/currency common-resources/default/fonts/galmuri11.ttf
- * reads silver_mini.png, gold_mini.png, kokonut_mini.png
+ * reads silver_hud.png, gold_hud.png (8 x 8), kokonut_mini.png (9 x 9, picture in its bottom right 8 x 8)
  * -> bar.png (190 x 15), balance.png (digits)
  *
- * The balances start 13 px after their icon (layout currency_bar). The text shader drops pixels under 10 % alpha, so the
+ * Each icon sits in the bottom right corner of a 9 x 9 cell, so all three share their height and the gap to the digits.
+ * The balances start 13 px after their cell (layout currency_bar). The text shader drops pixels under 10 % alpha, so the
  * fade stops above that.
  */
 public class HudChips {
     static final int ICON = 9, WIDTH = 190, HEIGHT = 15, ICON_Y = 3;
-    static final String[] NAMES = {"silver", "gold", "kokonut"};
+    static final String[] FILES = {"silver_hud", "gold_hud", "kokonut_mini"};
     static final int[] ICON_X = {7, 84, 134};
     static final int SHADE = 0x0A1118, ACCENT = 0xFF8FD3FF;
     static final double LEFT_ALPHA = 0.66, RIGHT_ALPHA = 0.12;
@@ -27,12 +28,13 @@ public class HudChips {
         File icons = new File(args[0]), out = new File(args[1]);
         out.mkdirs();
         BufferedImage bar = band();
-        for (int i = 0; i < NAMES.length; i++) {
-            BufferedImage icon = ImageIO.read(new File(icons, NAMES[i] + "_mini.png"));
-            if (icon.getWidth() != ICON || icon.getHeight() != ICON) throw new IllegalArgumentException(NAMES[i] + "_mini must be 9x9");
-            for (int y = 0; y < ICON; y++)
-                for (int x = 0; x < ICON; x++)
-                    if ((icon.getRGB(x, y) >>> 24) != 0) bar.setRGB(ICON_X[i] + x, ICON_Y + y, icon.getRGB(x, y));
+        for (int i = 0; i < FILES.length; i++) {
+            BufferedImage icon = ImageIO.read(new File(icons, FILES[i] + ".png"));
+            int left = ICON_X[i] + ICON - icon.getWidth(), top = ICON_Y + ICON - icon.getHeight();
+            if (icon.getWidth() > ICON || icon.getHeight() > ICON) throw new IllegalArgumentException(FILES[i] + " must fit 9x9");
+            for (int y = 0; y < icon.getHeight(); y++)
+                for (int x = 0; x < icon.getWidth(); x++)
+                    if ((icon.getRGB(x, y) >>> 24) != 0) bar.setRGB(left + x, top + y, icon.getRGB(x, y));
         }
         ImageIO.write(bar, "png", new File(out, "bar.png"));
         if (args.length > 2) {

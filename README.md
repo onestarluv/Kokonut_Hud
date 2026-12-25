@@ -5,9 +5,9 @@
 
 ## 표시 내용
 
-기본 HUD `currency_hud`가 화면 왼쪽 위에 **실버·골드·코코넛** 잔액을 틀 없는 어두운 띠 한 줄(190×15)로 표시합니다. 띠는 화면 왼쪽 끝에 붙고(왼쪽 2px 하늘색 선) 오른쪽으로 갈수록 옅어집니다. 아이콘은 9px 미니 아이콘(`art/icons/*_mini.png`), 숫자는 갈무리11에서 만든 7px 흰색 숫자에 오른쪽 아래 1px 그림자(`outline: "FF15181C"`, 그림자 색 ARGB)입니다. 원본 크기(scale 1.0)로 그려 픽셀이 고르게 보입니다. 실버 999,999.99, 골드·코코넛 9,999까지 옆 아이콘과 겹치지 않으며, 실버는 소수점 최대 두 자리까지 표시합니다.
+기본 HUD `currency_hud`가 화면 왼쪽 위에 **실버·골드·코코넛** 잔액을 틀 없는 어두운 띠 한 줄(190×15)로 표시합니다. 띠는 화면 왼쪽 끝에 붙고(왼쪽 2px 하늘색 선) 오른쪽으로 갈수록 옅어집니다. 아이콘은 실버·골드 8×8 동전(`art/icons/{silver,gold}_hud.png`)과 코코넛 미니 아이콘(`art/icons/kokonut_mini.png`), 숫자는 갈무리11에서 만든 7px 흰색 숫자에 오른쪽 아래 1px 그림자(`outline: "FF15181C"`, 그림자 색 ARGB)입니다. 원본 크기(scale 1.0)로 그려 픽셀이 고르게 보입니다. 실버 999,999.99, 골드·코코넛 9,999까지 옆 아이콘과 겹치지 않으며, 실버는 소수점 최대 두 자리까지 표시합니다.
 
-- 아이콘 원본: `art/icons/{silver,gold,kokonut}_mini.png`(9×9, `D:\kokonut\resource`의 미니 아이콘). 16×16 원본 `art/icons/{silver,gold,kokonut}.png`는 Nexo 아이템 `icon_*`와 같은 그림
+- 아이콘 원본: 실버·골드 `art/icons/{silver,gold}_hud.png`(8×8, `D:\kokonut\resource\hud_{silver,gold}_8x8.png`), 코코넛 `art/icons/kokonut_mini.png`(9×9). 9×9 칸의 오른쪽 아래에 맞춰 놓아 셋의 높이와 숫자까지의 간격이 같습니다. `{silver,gold}_hud.png`는 메인 메뉴·상점(`Kokonut_UI/tools/main_menu_art.py`)도 읽습니다. `{silver,gold}_mini.png`는 쓰지 않는 옛 아이콘입니다. 16×16 원본 `art/icons/{silver,gold,kokonut}.png`는 Nexo 아이템 `icon_*`와 같은 그림
 - 띠 생성: `java tools/HudChips.java art/icons common-resources/default/assets/currency common-resources/default/fonts/galmuri11.ttf` → `bar.png`(띠 + 아이콘), `balance.png`(숫자)
 
 - 설정: `common-resources/config.yml`, HUD·레이아웃·이미지: `common-resources/default`
