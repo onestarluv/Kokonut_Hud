@@ -13,6 +13,7 @@ dependencies {
  shade(project(":nms:v26_R2")) { isTransitive = false }
  shade(libs.kotlinStdlib)
  compileOnly("kr.gomsv:Kokonut-Core:cbt-1.0")
+ testImplementation("kr.gomsv:Kokonut-Core:cbt-1.0")
  testImplementation(libs.snakeyaml)
 }
 
