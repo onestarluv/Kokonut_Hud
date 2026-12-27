@@ -515,3 +515,84 @@ system_message:
       color: "#FFFFFF"
       outline: "FF0A1118"
       properties: [unfold]
+# 숙련도 경험치: 오른 숙련도마다 한 칸(높이 19px, 간격 2px). 이름·레벨, 얻은 양, 다음 레벨까지의 막대. 빈 칸은 빈 글자입니다.
+skill_card:
+  offset: left
+  conditions:
+    1:
+      first: skill_visible
+      second: "1"
+      operation: "=="
+  texts:
+    1:
+      name: skill_panel_font
+      pattern: "[skill_panel1]"
+      x: 0
+      y: 0
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+      properties: [unfold]
+    2:
+      name: skill_bar_font
+      pattern: "[skill_bar1]"
+      x: 8
+      y: 14
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+      properties: [unfold]
+    3:
+      name: notice_font
+      pattern: "[skill_name1]"
+      x: 8
+      y: 2
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+      properties: [unfold]
+    4:
+      name: notice_font
+      pattern: "[skill_gain1]"
+      x: 8
+      y: 2
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+      properties: [unfold]
+    5:
+      name: skill_panel_font
+      pattern: "[skill_panel2]"
+      x: 0
+      y: 21
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+      properties: [unfold]
+    6:
+      name: skill_bar_font
+      pattern: "[skill_bar2]"
+      x: 8
+      y: 35
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+      properties: [unfold]
+    7:
+      name: notice_font
+      pattern: "[skill_name2]"
+      x: 8
+      y: 23
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+      properties: [unfold]
+    8:
+      name: notice_font
+      pattern: "[skill_gain2]"
+      x: 8
+      y: 23
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+      properties: [unfold]

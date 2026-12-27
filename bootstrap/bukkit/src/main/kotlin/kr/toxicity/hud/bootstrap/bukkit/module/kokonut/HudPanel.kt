@@ -19,7 +19,7 @@ object HudPanel {
     fun reach(width: Int, centered: Boolean) = if (centered) width / 2 else width
 
     fun draw(row: Int, width: Int, tint: Tint, closed: Boolean, centered: Boolean, unfold: Unfold): String {
-        var left = width - BAR - if (closed) BAR else TAIL
+        val left = width - BAR - if (closed) BAR else TAIL
         require(left >= 0) { "panel too narrow: $width" }
         val reach = reach(width, centered)
         val body = unfold.color(if (closed) Part.CLOSED_PANEL else Part.PANEL, if (closed) Tint.ACCENT else Tint.WHITE, reach) // 닫힌 판은 셰이더가 늘 흰색으로 칠한다. 0이면 Kokonut_UI의 테두리 색(coreRim)과 겹칠 수 있다
@@ -32,13 +32,28 @@ object HudPanel {
             }
             bar()
             append("<color:$body>")
-            for ((index, size) in PIECES.withIndex()) while (left >= size) {
-                piece(index + 1)
-                left -= size
-            }
+            pieces(left) { piece(it + 1) }
             if (!closed) piece(COLUMNS - 1)
             append("</color>")
             if (closed) bar()
+        }
+    }
+
+    /** 진행 막대(높이 2px): 찬 만큼 [tint], 나머지는 옅은 흰색. [reach]는 막대가 놓인 판의 펼침 거리. */
+    fun gauge(width: Int, filled: Int, tint: Tint, reach: Int, unfold: Unfold): String = buildString {
+        for ((row, length, color) in listOf(Triple(0, filled, tint), Triple(1, width - filled, Tint.WHITE))) {
+            if (length == 0) continue
+            append("<color:${unfold.color(Part.PANEL, color, reach)}>")
+            pieces(length) { append(LETTERS[row * PIECES.size + it]).append("<shift:-1>") }
+            append("</color>")
+        }
+    }
+
+    private inline fun pieces(width: Int, draw: (Int) -> Unit) {
+        var left = width
+        for ((index, size) in PIECES.withIndex()) while (left >= size) {
+            draw(index)
+            left -= size
         }
     }
 

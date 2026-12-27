@@ -95,6 +95,17 @@ notice_hud:
       pixel:
         x: 0
         y: 62
+# 숙련도 경험치: 화면 왼쪽 끝. 공지(y 109까지)보다 아래, 채팅보다 위입니다. 두 칸이면 y 152까지.
+skill_hud:
+  layouts:
+    1:
+      name: skill_card
+      gui:
+        x: 0
+        y: 0
+      pixel:
+        x: 0
+        y: 112
 # 시스템 메시지: 아래 끝이 화면 바닥 60px 위(액션바 자리)로 고정됩니다. 체력·방어구 칸보다 위입니다.
 system_hud:
   layouts:

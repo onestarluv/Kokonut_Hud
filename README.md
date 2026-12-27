@@ -57,6 +57,16 @@ Core의 `/g 공지`·`/g 경고`를 화면 위쪽 가운데(pixel y 62, 입장 �
 - HUD를 껐거나 다시 불러오는 중이거나, 서버가 읽을 수 없는 번역 글자가 들어 있으면 Core가 예전처럼 액션바에 한 줄로 보냅니다. 바닐라 생물 이름은 `entity-names.properties`로 읽습니다(생성 `py tools/entity_names.py`).
 - 플레이스홀더: `[system_visible]`(1이면 표시), `[system_panel]`, `[system_line1]`~`[system_line4]`(짧은 글은 아래 칸부터)
 
+### 숙련도 경험치 (`skill_hud`)
+
+숙련도가 오르면 화면 왼쪽(pixel y 112, 공지보다 아래)에 이름·레벨, 얻은 경험치, 다음 레벨까지의 막대를 표시합니다.
+
+- 연결: Core가 숙련도를 더할 때마다 `SkillXpEvent`(종류, 실제로 오른 양, 오른 뒤 상태)를 부르고 `KokonutSkillModule`이 받습니다. Core와 HUD를 함께 올려야 합니다.
+- 3.5초 동안 보입니다. 그 안에 또 오르면 얻은 양을 더하고 시간을 다시 잽니다. 두 가지가 함께 오르면 두 칸으로 보입니다.
+- 승급 퀘스트를 기다려 경험치를 얻지 못하면 주황색 `승급 대기`를 표시합니다.
+- 플레이스홀더: `[skill_visible]`(1이면 표시), 칸마다 `[skill_panel1]`, `[skill_name1]`, `[skill_gain1]`, `[skill_bar1]`(둘째 칸은 2)
+- 기본 HUD 목록에 추가했습니다. 이미 접속 기록이 있는 플레이어에게 안 보이면 `/hud hud add all skill_hud`.
+
 ### 영기 축적 게이지 (`fishing_aura_hud`)
 
 영기 축적 인챈트 낚싯대를 손에 들었을 때만 핫바 오른쪽(gui x 50, y 100 / pixel x 95, y −53)에 세로 게이지(13×52)를 표시합니다. 위쪽 기포 아이콘, 아래 홈이 아래에서 위로 찹니다(33단계, 25% 눈금).

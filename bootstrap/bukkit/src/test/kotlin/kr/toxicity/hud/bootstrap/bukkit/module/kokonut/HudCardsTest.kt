@@ -1,5 +1,8 @@
 package kr.toxicity.hud.bootstrap.bukkit.module.kokonut
 
+import kr.gomsv.kokonutCore.api.skill.SkillProgress
+import kr.gomsv.kokonutCore.api.skill.SkillRules
+import kr.gomsv.kokonutCore.api.skill.SkillType
 import net.kyori.adventure.text.Component
 import java.awt.Rectangle
 import java.awt.image.BufferedImage
@@ -27,6 +30,21 @@ class HudCardsTest {
     private fun system(text: String, unfold: Unfold = Unfold.OPEN) = SystemMessages(font).apply { show(player, text, 0) }.visible(player, 0)!!.panel.let {
         mapOf("system_panel" to it.panel(unfold)) + (0..3).associate { slot -> "system_line${slot + 1}" to it.line(slot, unfold) }
     }
+
+    /** Gains in one moment, drawn in the slots they get. */
+    private fun skill(vararg gains: Triple<SkillType, Long, SkillProgress>) = SkillCards(font).run {
+        for ((skill, gained, progress) in gains) gain(player, skill, gained, progress, 0)
+        (0..<SkillCards.SLOTS).flatMap { slot ->
+            val card = visible(player, slot, 0)?.card
+            listOf("panel" to card?.panel(Unfold.OPEN), "bar" to card?.bar(Unfold.OPEN), "name" to card?.name(Unfold.OPEN),
+                "gain" to card?.gain(Unfold.OPEN)).map { (name, text) -> "skill_$name${slot + 1}" to (text ?: "") }
+        }.toMap()
+    }
+
+    /** [part] of the way through [level]. */
+    private fun at(level: Int, part: Double, promoted: Int = SkillRules.MAX_LEVEL) = SkillProgress(SkillRules.xpToReach(level).let {
+        if (level == SkillRules.MAX_LEVEL) it else it + ((SkillRules.xpToReach(level + 1) - it) * part).toLong()
+    }, promoted, null, null, setOf())
 
     /** Every text stays on its panel with room to spare; returns the panel. */
     private fun check(drawn: List<HudScreen.Drawn>): Rectangle {
@@ -72,11 +90,45 @@ class HudCardsTest {
         }
     }
 
+    @Test fun skillCardHoldsItsTextAndFillsItsBar() {
+        val waiting = at(50, 0.0, promoted = 0).also { assertTrue(it.promotionPending()) }
+        for (type in SkillType.entries) for ((gained, progress) in listOf(3L to at(1, 0.0), 999_999L to at(SkillRules.MAX_LEVEL - 1, 0.999),
+            5L to at(SkillRules.MAX_LEVEL, 0.0), 0L to waiting)) {
+            val drawn = HudScreen(480, 270).draw("skill_hud", skill(Triple(type, gained, progress))).filter { it.width > 0 }
+            val panel = check(drawn)
+            assertEquals(Rectangle(0, 112, panel.width, 19), panel)
+            val (bar, name, gain) = drawn.drop(1).map { it.ink!! }
+            assertEquals(SkillCard.CONTENT, bar.width)
+            assertTrue(name.x + name.width + 4 <= gain.x, "$name $gain")
+            assertTrue(maxOf(name.y + name.height, gain.y + gain.height) <= bar.y, "$name $gain $bar")
+            assertTrue(gain.x + gain.width <= bar.x + bar.width)
+        }
+    }
+
+    @Test fun skillGainsAddUpWhileTheCardIsOpen() {
+        val cards = SkillCards(font)
+        fun gain(type: SkillType, now: Long) = cards.gain(player, type, 5, at(3, 0.5), now)
+        gain(SkillType.MINING, 0)
+        val first = cards.visible(player, 0, 0)!!
+        gain(SkillType.MINING, 3_000)
+        val second = cards.visible(player, 0, 3_000)!!
+        assertEquals(10, second.gained); assertTrue(first.key === second.key)
+        gain(SkillType.FISHING, 3_100) // the free slot
+        assertEquals(SkillType.FISHING, cards.visible(player, 1, 3_100)!!.skill)
+        gain(SkillType.FARMING, 3_200) // no free slot: the older one
+        assertEquals(SkillType.FARMING, cards.visible(player, 0, 3_200)!!.skill)
+        gain(SkillType.FARMING, 6_500) // already closing: a new card
+        assertEquals(5, cards.visible(player, 0, 6_500)!!.gained)
+        assertNull(cards.visible(player, 1, 6_600)); assertNull(cards.visible(player, 0, 10_000))
+        cards.forget(player); assertNull(cards.visible(player, 0, 6_500))
+    }
+
     @Test fun cardsNeverOverlapEvenOnTheSmallestScreen() {
         val screen = HudScreen(320, 240)
         val areas = listOf(Rectangle(0, 4, 190, 15), // currency band
             check(screen.draw("location_hud", location(Place("가나다라마바사아자차카타", "폐허가 된 차원문")))),
             check(screen.draw("notice_hud", notice("alert", "가".repeat(200)))),
+            check(screen.draw("skill_hud", skill(Triple(SkillType.MINING, 10, at(12, 0.6)))).filter { it.width > 0 }),
             check(screen.draw("system_hud", system("가".repeat(300)))))
         for (a in areas) for (b in areas) if (a !== b) assertFalse(a.intersects(b), "$a $b")
         assertTrue(areas.last().y + areas.last().height <= 240 - 49, "above the armour row")
@@ -117,12 +169,14 @@ class HudCardsTest {
         save("1") {
             draw("location_hud", location(Place("에고 아일랜드", region = true)))
             draw("notice_hud", notice("notice", "잠시 후 서버 점검이 시작됩니다."))
+            draw("skill_hud", skill(Triple(SkillType.MINING, 30, at(12, 0.6))))
             draw("system_hud", system("이 지역의 동물은 잡을 수 없습니다."))
         }
         save("2") {
             draw("location_hud", location(Place("평원", "약탈자 전초기지")))
             draw("notice_hud", notice("alert", "5분 뒤 서버가 재시작됩니다.\n안전한 곳으로 이동해 주세요."))
             draw("system_hud", system("근처 6칸에 다른 과수가 있어 심을 수 없습니다.\n과수끼리는 10칸 이상 띄워 주세요.\n복숭아, 오렌지, 레몬, 키위 나무가\n모두 과수에 들어갑니다."))
+            draw("skill_hud", skill(Triple(SkillType.PROCESSING, 15, at(27, 0.35)), Triple(SkillType.FISHING, 0, at(50, 0.0, promoted = 0))))
         }
         // Glyphs for tools/UnfoldPreview.java: opening from tick 100, still, closing from tick 200.
         val pictures = LinkedHashMap<BufferedImage, Int>()

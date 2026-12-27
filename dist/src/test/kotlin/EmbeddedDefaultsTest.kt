@@ -141,7 +141,7 @@ class EmbeddedDefaultsTest {
         val huds = yaml("default/huds/default-hud.yml")
         val layouts = yaml("default/layouts/default-layout.yml")
         val fonts = yaml("default/texts/notice-font.yml") + yaml("default/texts/panel-font.yml")
-        for ((hud, name) in mapOf("location_hud" to "location_card", "notice_hud" to "notice_card", "system_hud" to "system_message")) {
+        for ((hud, name) in mapOf("location_hud" to "location_card", "notice_hud" to "notice_card", "system_hud" to "system_message", "skill_hud" to "skill_card")) {
             assertTrue(hud in yaml("config.yml")["default-hud"] as List<*>, hud)
             assertEquals(name, (((huds[hud] as Map<*, *>)["layouts"] as Map<*, *>).values.single() as Map<*, *>)["name"])
             val texts = ((layouts[name] as Map<*, *>)["texts"] as Map<*, *>).values.map { it as Map<*, *> }

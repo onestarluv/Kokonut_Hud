@@ -26,3 +26,18 @@ system_panel_font:
         - "JKLMNOPQR"
         - "STUVWXYZa"
         - "bcdefghij"
+skill_panel_font:
+  type: bitmap
+  chars:
+    pieces:
+      file: panel/skill.png
+      codepoints:
+        - "ABCDEFGHI"
+skill_bar_font:
+  type: bitmap
+  chars:
+    pieces:
+      file: panel/skill_bar.png
+      codepoints:
+        - "ABCDEFG"
+        - "HIJKLMN"
