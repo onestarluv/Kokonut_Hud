@@ -1,0 +1,80 @@
+# 해골광산에서 걸린 산소 부족과 부상. 아이콘(틀과 단계 포함)은 글자 하나이고, 위에 저절로 나을 때까지 남은 시간을 쓴다.
+# 값은 Kokonut_Mine의 MineAilments가 등록하고 0.25초마다 갱신한다. 광산 플러그인이 없으면 이 배치만 빠진다.
+mine_ailment_1:
+  offset: left
+  conditions:
+    1:
+      first: mine_ailments
+      second: "1"
+      operation: ">="
+  texts:
+    1:
+      name: mine_ailment_font
+      pattern: "[mine_ailment_icon_1]"
+      x: 0
+      y: 9
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+      align: left
+    2:
+      name: multicast_font
+      pattern: "[mine_ailment_time_1]"
+      x: 10
+      y: 0
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: true
+      align: center
+mine_ailment_2:
+  offset: left
+  conditions:
+    1:
+      first: mine_ailments
+      second: "2"
+      operation: ">="
+  texts:
+    1:
+      name: mine_ailment_font
+      pattern: "[mine_ailment_icon_2]"
+      x: 0
+      y: 9
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+      align: left
+    2:
+      name: multicast_font
+      pattern: "[mine_ailment_time_2]"
+      x: 10
+      y: 0
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: true
+      align: center
+mine_ailment_3:
+  offset: left
+  conditions:
+    1:
+      first: mine_ailments
+      second: "3"
+      operation: ">="
+  texts:
+    1:
+      name: mine_ailment_font
+      pattern: "[mine_ailment_icon_3]"
+      x: 0
+      y: 9
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+      align: left
+    2:
+      name: multicast_font
+      pattern: "[mine_ailment_time_3]"
+      x: 10
+      y: 0
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: true
+      align: center

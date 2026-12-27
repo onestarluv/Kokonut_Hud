@@ -1,0 +1,9 @@
+# 해골광산 상태 아이콘 16개(20x20). 산소 부족 I~IV, 골절·출혈·화상·동상 I~III 순서다. 생성: python3 tools/GenerateAilmentIcons.py hud
+mine_ailment_font:
+  type: bitmap
+  chars:
+    icons:
+      file: mine/ailments.png
+      codepoints:
+        - "ABCDEFGH"
+        - "IJKLMNOP"

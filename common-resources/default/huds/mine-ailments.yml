@@ -1,0 +1,29 @@
+# 핫바 왼쪽, 보조 손 칸(핫바 왼쪽 끝에서 29px)에서 4px 띄운 자리부터 왼쪽으로 늘어선다. 아래 끝은 핫바 아래 끝에 맞춘다.
+# 오른쪽의 각인·다중 투척 칸, 영기 게이지와 채팅 아래 끝(화면 바닥 40px 위)에 닿지 않는다.
+mine_ailment_hud:
+  default: true
+  layouts:
+    1:
+      name: mine_ailment_1
+      gui:
+        x: 50
+        y: 100
+      pixel:
+        x: -144
+        y: -30
+    2:
+      name: mine_ailment_2
+      gui:
+        x: 50
+        y: 100
+      pixel:
+        x: -168
+        y: -30
+    3:
+      name: mine_ailment_3
+      gui:
+        x: 50
+        y: 100
+      pixel:
+        x: -192
+        y: -30
