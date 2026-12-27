@@ -49,7 +49,7 @@ class KokonutSkillModule : BukkitModule {
         val listener = object : Listener {}
         val manager = Bukkit.getPluginManager()
         manager.registerEvent(SkillXpEvent::class.java, listener, EventPriority.MONITOR, { _, event ->
-            if (event is SkillXpEvent) {
+            if (event is SkillXpEvent && !event.player.hasMetadata(HUD_OFF_KEY)) {
                 cards.gain(event.player.uniqueId, event.skill(), event.gained(), event.progress(), System.currentTimeMillis())
             }
         }, plugin)
@@ -68,5 +68,10 @@ class KokonutSkillModule : BukkitModule {
                 it.card.select(clocks[slot].state(player.uuid(), it.key, now, it.until - UnfoldClock.CLOSE_MILLIS, player.gameTick()))
             } ?: ""
         }
+    }
+
+    private companion object {
+        /** Kokonut_UI `PlayerSettings.Setting.SKILL_XP_HUD`를 끈 동안 달려 있는 메타데이터. */
+        const val HUD_OFF_KEY = "kokonut_ui.skill_xp_hud_off"
     }
 }
