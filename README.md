@@ -55,7 +55,8 @@ Core의 `/g 공지`·`/g 경고`를 화면 위쪽 가운데(pixel y 62, 입장 �
 - 폭 212px에서 줄을 바꾸고, `\n`도 쓸 수 있습니다. 4줄을 넘으면 `…`로 끝냅니다. 글자색은 흰색 하나입니다.
 - 3초 동안 보이고 글이 길면 최대 8초입니다. 새 메시지가 앞의 것을 바꾸고, 액션바 글이 새로 오면 그쪽이 보이도록 사라집니다(`ActionBarWatcher`, `v26_R2` 패킷 감시).
 - HUD를 껐거나 다시 불러오는 중이거나, 서버가 읽을 수 없는 번역 글자가 들어 있으면 Core가 예전처럼 액션바에 한 줄로 보냅니다. 바닐라 생물 이름은 `entity-names.properties`로 읽습니다(생성 `py tools/entity_names.py`).
-- 플레이스홀더: `[system_visible]`(1이면 표시), `[system_panel]`, `[system_line1]`~`[system_line4]`(짧은 글은 아래 칸부터)
+- 개인 경고: Core `MessageUtil.sendWarning(player, component)`은 같은 자리에 붉은 판, 붉은 선, 왼쪽 경고 표시로 그립니다. 첫 `\n` 뒤의 글은 붉은색이라 "한 번 더 부수면 …"처럼 할 일을 적을 때 씁니다. 거절·위험·재확인에만 쓰고, 오류나 진행 안내는 `sendActionBar`로 보냅니다.
+- 플레이스홀더: `[system_visible]`(1이면 표시), `[system_panel]`, `[system_warning]`·`[system_sign]`(경고일 때 판과 표시), `[system_line1]`~`[system_line4]`(짧은 글은 아래 칸부터)
 
 ### 숙련도 경험치 (`skill_hud`)
 

@@ -460,7 +460,7 @@ notice_card:
       color: "#FFFFFF"
       outline: "FF0A1118"
       properties: [unfold]
-# 시스템 메시지: 핫바 위. Core MessageUtil.sendActionBar의 글을 최대 4줄로 표시합니다. 판 그림은 아래를 맞춰 두어 줄이 늘면 위로 자랍니다.
+# 시스템 메시지: 핫바 위. Core MessageUtil.sendActionBar의 글을 최대 4줄로 표시합니다. 판 그림은 아래를 맞춰 두어 줄이 늘면 위로 자랍니다. MessageUtil.sendWarning의 경고면 하늘색 판 대신 붉은 판(system_warning)과 경고 표시(system_sign)를 그립니다.
 system_message:
   offset: center
   align: center
@@ -480,6 +480,24 @@ system_message:
       outline: false
       properties: [unfold]
     2:
+      name: warning_panel_font
+      pattern: "[system_warning]"
+      x: 0
+      y: 0
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+      properties: [unfold]
+    3:
+      name: warning_sign_font
+      pattern: "[system_sign]"
+      x: 0
+      y: 0
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+      properties: [unfold]
+    4:
       name: notice_font
       pattern: "[system_line1]"
       x: 0
@@ -488,7 +506,7 @@ system_message:
       color: "#FFFFFF"
       outline: "FF0A1118"
       properties: [unfold]
-    3:
+    5:
       name: notice_font
       pattern: "[system_line2]"
       x: 0
@@ -497,7 +515,7 @@ system_message:
       color: "#FFFFFF"
       outline: "FF0A1118"
       properties: [unfold]
-    4:
+    6:
       name: notice_font
       pattern: "[system_line3]"
       x: 0
@@ -506,7 +524,7 @@ system_message:
       color: "#FFFFFF"
       outline: "FF0A1118"
       properties: [unfold]
-    5:
+    7:
       name: notice_font
       pattern: "[system_line4]"
       x: 0

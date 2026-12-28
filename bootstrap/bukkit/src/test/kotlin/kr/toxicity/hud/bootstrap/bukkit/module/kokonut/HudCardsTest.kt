@@ -27,8 +27,8 @@ class HudCardsTest {
         mapOf("notice_panel" to it.panel(unfold), "notice_title" to it.title(unfold)) + (0..2).associate { line -> "notice_line${line + 1}" to it.line(line, unfold) }
     }
 
-    private fun system(text: String, unfold: Unfold = Unfold.OPEN) = SystemMessages(font).apply { show(player, text, 0) }.visible(player, 0)!!.panel.let {
-        mapOf("system_panel" to it.panel(unfold)) + (0..3).associate { slot -> "system_line${slot + 1}" to it.line(slot, unfold) }
+    private fun system(text: String, unfold: Unfold = Unfold.OPEN, warning: Boolean = false) = SystemMessages(font).apply { show(player, text, 0, warning) }.visible(player, 0)!!.panel.let {
+        mapOf("system_panel" to it.panel(unfold), "system_warning" to it.warningPanel(unfold), "system_sign" to it.sign(unfold)) + (0..3).associate { slot -> "system_line${slot + 1}" to it.line(slot, unfold) }
     }
 
     /** Gains in one moment, drawn in the slots they get. */
@@ -88,6 +88,45 @@ class HudCardsTest {
             assertEquals(lines, drawn.drop(1).count { it.ink != null })
             assertTrue(drawn.filter { it.width > 0 }.all { it.width == drawn[0].width })
         }
+    }
+
+    @Test fun warningHasItsSignBesideTheText() {
+        val texts = listOf("이 지역의 동물은 잡을 수 없습니다.", "과일이 열리는 특별한 나무입니다!\n한 번 더 부수면 나무가 베어집니다.", "하나\n둘\n셋", "가".repeat(300))
+        for ((text, lines) in texts.zip(listOf(1, 2, 3, 4))) {
+            val values = system(text, warning = true)
+            assertEquals("", values["system_panel"])
+            val drawn = HudScreen(320, 240).draw("system_hud", values).filter { it.width > 0 }
+            val panel = check(drawn)
+            assertEquals(6 + 10 * lines, panel.height); assertEquals(180, panel.y + panel.height)
+            assertTrue(drawn.all { it.width == drawn[0].width })
+            val sign = drawn[1].ink!!
+            assertEquals(Rectangle(panel.x + 9, panel.y + (panel.height - 10) / 2, 12, 10), sign)
+            assertEquals(lines, drawn.size - 2)
+            for (line in drawn.drop(2)) assertTrue(line.ink!!.x >= sign.x + sign.width + 4, "$sign ${line.ink}")
+        }
+        val plain = system("안내입니다.")
+        assertEquals("", plain["system_warning"]); assertEquals("", plain["system_sign"])
+    }
+
+    @Test fun onlyTextAfterTheFirstBreakOfAWarningIsRed() {
+        fun red(text: String, warning: Boolean) = system(text, warning = warning).let { values ->
+            (1..4).map { values.getValue("system_line$it") }.filter { it.isNotEmpty() }.map { Unfold.OPEN.color(Part.TEXT, Tint.RED, 0).substring(0, 4) in it }
+        }
+        assertEquals(listOf(false, true), red("하나\n둘", true))
+        assertEquals(listOf(false, false, true), red("가".repeat(40) + "\n둘", true)) // the first part wraps
+        assertEquals(listOf(false, true), red("🎉\n하나\n둘", true))
+        assertEquals(listOf(false, false), red("하나\n둘", false))
+    }
+
+    @Test fun aWarningUnfoldsAgainOverAPlainMessage() {
+        val messages = SystemMessages(font)
+        messages.show(player, "안내", 0)
+        val plain = messages.visible(player, 0)!!.card
+        messages.show(player, "경고", 500, warning = true)
+        val warning = messages.visible(player, 500)!!.card
+        assertTrue(plain !== warning)
+        messages.show(player, "다른 경고", 1_000, warning = true)
+        assertTrue(warning === messages.visible(player, 1_000)!!.card)
     }
 
     @Test fun skillCardHoldsItsTextAndFillsItsBar() {
@@ -178,6 +217,8 @@ class HudCardsTest {
             draw("system_hud", system("근처 6칸에 다른 과수가 있어 심을 수 없습니다.\n과수끼리는 10칸 이상 띄워 주세요.\n복숭아, 오렌지, 레몬, 키위 나무가\n모두 과수에 들어갑니다."))
             draw("skill_hud", skill(Triple(SkillType.PROCESSING, 15, at(27, 0.35)), Triple(SkillType.FISHING, 0, at(50, 0.0, promoted = 0))))
         }
+        save("3") { draw("system_hud", system("과일이 열리는 특별한 나무입니다!\n한 번 더 부수면 나무가 베어집니다.", warning = true)) }
+        save("4") { draw("system_hud", system("이 지역의 동물은 잡을 수 없습니다.", warning = true)) }
         // Glyphs for tools/UnfoldPreview.java: opening from tick 100, still, closing from tick 200.
         val pictures = LinkedHashMap<BufferedImage, Int>()
         val lines = ArrayList<String>()
