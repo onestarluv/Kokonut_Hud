@@ -100,6 +100,14 @@ Core의 `/g 공지`·`/g 경고`를 화면 위쪽 가운데(pixel y 62, 입장 �
 - 플레이스홀더: `[enchant_<leap|rush>_visible]`, `_state`(0 사용 가능 · 1 쿨타임), `_ratio`(0~100), `_time`(3s), `[enchant_leap_slot]`(0·1·2)
 - 기본 HUD 목록에 추가했습니다. 이미 접속 기록이 있는 플레이어에게 안 보이면 `/hud hud add all enchant_skill_hud`.
 
+### 광산 상태 이상 (`mine_ailment_hud`)
+
+해골광산에서 걸린 산소 부족·골절·출혈·화상·동상을 핫바 왼쪽(보조 손 칸 바깥)에 20×20 아이콘으로 최대 3개까지 표시합니다. 아이콘 위의 숫자는 저절로 나을 때까지 남은 시간입니다.
+
+- 이 저장소에는 그림과 배치만 있습니다. 값은 Kokonut_Mine의 `MineAilments`가 플레이스홀더를 등록하고 0.25초마다 갱신합니다. 광산 플러그인이 없는 서버에서는 표시되지 않습니다.
+- 플레이스홀더: `[mine_ailments]`(개수), `[mine_ailment_icon_1]`~`[mine_ailment_icon_3]`, `[mine_ailment_time_1]`~`[mine_ailment_time_3]`
+- 파일: `common-resources/default/{huds,layouts,texts}/mine-ailments.yml`, 그림 `assets/mine/ailments.png`(생성: Kokonut_Mine `tools/GenerateAilmentIcons.py hud`). 시간 글꼴은 다중 투척 칸의 `multicast_font`를 같이 씁니다.
+
 ## 명령어 (OP)
 
 | 명령어 | 설명 |
