@@ -614,3 +614,183 @@ skill_card:
       color: "#FFFFFF"
       outline: "FF0A1118"
       properties: [unfold]
+# 에고광산: 층·남은 시간 한 장과 파티원 석 장. 색은 KokonutMineModule이 넣으므로 unfold를 쓰지 않습니다.
+mine_status:
+  offset: left
+  conditions:
+    1:
+      first: mine_visible
+      second: "1"
+      operation: "=="
+  texts:
+    1:
+      name: skill_panel_font
+      pattern: "[mine_clock_panel]"
+      x: 0
+      y: 0
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+    2:
+      name: skill_bar_font
+      pattern: "[mine_clock_bar]"
+      x: 8
+      y: 14
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+    3:
+      name: notice_font
+      pattern: "[mine_clock_label]"
+      x: 8
+      y: 2
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+    4:
+      name: notice_font
+      pattern: "[mine_clock_value]"
+      x: 8
+      y: 2
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+    5:
+      name: skill_panel_font
+      pattern: "[mine_mate1_panel]"
+      x: 0
+      y: 21
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+    6:
+      name: skill_bar_font
+      pattern: "[mine_mate1_bar]"
+      x: 24
+      y: 35
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+    7:
+      name: notice_font
+      pattern: "[mine_mate1_label]"
+      x: 24
+      y: 23
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+    8:
+      name: notice_font
+      pattern: "[mine_mate1_value]"
+      x: 24
+      y: 23
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+    9:
+      name: skill_panel_font
+      pattern: "[mine_mate2_panel]"
+      x: 0
+      y: 41
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+    10:
+      name: skill_bar_font
+      pattern: "[mine_mate2_bar]"
+      x: 24
+      y: 55
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+    11:
+      name: notice_font
+      pattern: "[mine_mate2_label]"
+      x: 24
+      y: 43
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+    12:
+      name: notice_font
+      pattern: "[mine_mate2_value]"
+      x: 24
+      y: 43
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+    13:
+      name: skill_panel_font
+      pattern: "[mine_mate3_panel]"
+      x: 0
+      y: 61
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+    14:
+      name: skill_bar_font
+      pattern: "[mine_mate3_bar]"
+      x: 24
+      y: 75
+      scale: 1.0
+      color: "#FFFFFF"
+      outline: false
+    15:
+      name: notice_font
+      pattern: "[mine_mate3_label]"
+      x: 24
+      y: 63
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+    16:
+      name: notice_font
+      pattern: "[mine_mate3_value]"
+      x: 24
+      y: 63
+      scale: 0.75
+      color: "#FFFFFF"
+      outline: "FF0A1118"
+  heads:
+    1:
+      name: mine_mate_head
+      type: standard
+      follow: mine_mate1_head
+      x: 4
+      y: 22
+      color-overrides:
+        down:
+          color: "#6A7078"
+          conditions:
+            1:
+              first: mine_down
+              second: "1"
+              operation: "=="
+    2:
+      name: mine_mate_head
+      type: standard
+      follow: mine_mate2_head
+      x: 4
+      y: 42
+      color-overrides:
+        down:
+          color: "#6A7078"
+          conditions:
+            1:
+              first: mine_down
+              second: "1"
+              operation: "=="
+    3:
+      name: mine_mate_head
+      type: standard
+      follow: mine_mate3_head
+      x: 4
+      y: 62
+      color-overrides:
+        down:
+          color: "#6A7078"
+          conditions:
+            1:
+              first: mine_down
+              second: "1"
+              operation: "=="

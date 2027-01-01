@@ -32,8 +32,19 @@ class HudScreen(val width: Int, val height: Int, private val origin: Boolean = f
         }
     }
 
+    /** The heads of a layout: where each is placed and its size, by its `follow`. */
+    fun heads(hud: String): Map<String, java.awt.Rectangle> {
+        val entry = ((huds[hud] as Map<*, *>)["layouts"] as Map<*, *>).values.single() as Map<*, *>
+        val pixel = entry["pixel"] as Map<*, *>
+        return ((layouts[entry["name"]] as Map<*, *>)["heads"] as Map<*, *>).values.map { it as Map<*, *> }.associate { head ->
+            val size = 8 * ((headImages[head["name"]] as Map<*, *>)["pixel"] as Int)
+            head["follow"] as String to java.awt.Rectangle(pixel["x"] as Int + head["x"] as Int, pixel["y"] as Int + head["y"] as Int, size, size)
+        }
+    }
+
     private fun drawText(name: String, value: String, text: Map<*, *>, x: Int, y: Int, center: Boolean): Drawn {
         val scale = (text["scale"] as Number).toDouble()
+        val coded = "unfold" in (text["properties"] as? List<*> ?: emptyList<Any>())
         val glyphs = ArrayList<Triple<Glyph, Int, Int>>()
         var cursor = 0
         var color = (text["color"] as String).drop(1).toInt(16)
@@ -55,7 +66,7 @@ class HudScreen(val width: Int, val height: Int, private val origin: Boolean = f
             }
             if (value[i] == '\\') i++
             val glyph = glyph(text["name"] as String, value[i++], scale)
-            glyphs += Triple(glyph, cursor, if (quads == null) steady(color) else color)
+            glyphs += Triple(glyph, cursor, if (quads == null && coded) steady(color) else color)
             cursor += glyph.advance
         }
         val left = if (center) x - cursor / 2 else x
@@ -106,6 +117,7 @@ class HudScreen(val width: Int, val height: Int, private val origin: Boolean = f
         private fun yaml(path: String): Map<String, Any> = HudScreen::class.java.getResourceAsStream("/default/$path")!!.use { Yaml().load(it) }
         private val huds = yaml("huds/default-hud.yml")
         private val layouts = yaml("layouts/default-layout.yml")
+        private val headImages = yaml("heads/mine-heads.yml")
         private val fonts = yaml("texts/panel-font.yml") + yaml("texts/notice-font.yml")
         private val cells = HashMap<Pair<String, Char>, BufferedImage>()
 

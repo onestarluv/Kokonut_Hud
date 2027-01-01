@@ -24,6 +24,7 @@ default-hud:
   - notice_hud
   - system_hud
   - skill_hud
+  - mine_status_hud
   - fishing_aura_hud
   - fishing_multicast_hud
   - enchant_skill_hud

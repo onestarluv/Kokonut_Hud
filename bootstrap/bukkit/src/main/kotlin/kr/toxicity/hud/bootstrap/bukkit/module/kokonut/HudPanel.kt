@@ -19,11 +19,18 @@ object HudPanel {
     fun reach(width: Int, centered: Boolean) = if (centered) width / 2 else width
 
     fun draw(row: Int, width: Int, tint: Tint, closed: Boolean, centered: Boolean, unfold: Unfold): String {
-        val left = width - BAR - if (closed) BAR else TAIL
-        require(left >= 0) { "panel too narrow: $width" }
         val reach = reach(width, centered)
         val body = unfold.color(if (closed) Part.CLOSED_PANEL else Part.PANEL, if (closed) Tint.ACCENT else Tint.WHITE, reach) // 닫힌 판은 셰이더가 늘 흰색으로 칠한다. 0이면 Kokonut_UI의 테두리 색(coreRim)과 겹칠 수 있다
         val edge = unfold.color(if (centered) Part.EDGE else Part.PANEL, tint, reach)
+        return draw(row, width, closed, edge, body)
+    }
+
+    /** 펼침 효과 없이 실제 색으로 그린 왼쪽 판. 레이아웃에 `unfold`가 없어야 한다. */
+    fun draw(row: Int, width: Int, edge: String): String = draw(row, width, false, edge, "#FFFFFF")
+
+    private fun draw(row: Int, width: Int, closed: Boolean, edge: String, body: String): String {
+        val left = width - BAR - if (closed) BAR else TAIL
+        require(left >= 0) { "panel too narrow: $width" }
         return buildString {
             fun piece(column: Int) = append(LETTERS[row * COLUMNS + column]).append("<shift:-1>")
             fun bar() {
@@ -40,10 +47,16 @@ object HudPanel {
     }
 
     /** 진행 막대(높이 2px): 찬 만큼 [tint], 나머지는 옅은 흰색. [reach]는 막대가 놓인 판의 펼침 거리. */
-    fun gauge(width: Int, filled: Int, tint: Tint, reach: Int, unfold: Unfold): String = buildString {
-        for ((row, length, color) in listOf(Triple(0, filled, tint), Triple(1, width - filled, Tint.WHITE))) {
+    fun gauge(width: Int, filled: Int, tint: Tint, reach: Int, unfold: Unfold): String =
+        gauge(width, filled, unfold.color(Part.PANEL, tint, reach), unfold.color(Part.PANEL, Tint.WHITE, reach))
+
+    /** 펼침 효과 없이 실제 색으로 그린 막대. */
+    fun gauge(width: Int, filled: Int, color: String): String = gauge(width, filled, color, "#FFFFFF")
+
+    private fun gauge(width: Int, filled: Int, full: String, empty: String): String = buildString {
+        for ((row, length, color) in listOf(Triple(0, filled, full), Triple(1, width - filled, empty))) {
             if (length == 0) continue
-            append("<color:${unfold.color(Part.PANEL, color, reach)}>")
+            append("<color:$color>")
             pieces(length) { append(LETTERS[row * PIECES.size + it]).append("<shift:-1>") }
             append("</color>")
         }

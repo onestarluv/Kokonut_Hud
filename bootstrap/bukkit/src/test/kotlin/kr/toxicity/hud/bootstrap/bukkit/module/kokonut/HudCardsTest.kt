@@ -199,6 +199,62 @@ class HudCardsTest {
         assertEquals("첫 줄\n둘째 줄", SystemMessages.plain(Component.text("첫 줄").append(Component.newline()).append(Component.text("둘째 줄"))))
     }
 
+    private fun mine(clock: MineCard, vararg mates: MineCard) = (0..MineCards.MATES).flatMap { slot ->
+        val card = (listOf(clock) + mates).getOrNull(slot); val name = if (slot == 0) "clock" else "mate$slot"
+        listOf("panel" to card?.panel, "label" to card?.label, "value" to card?.value, "bar" to card?.bar).map { (part, text) -> "mine_${name}_$part" to (text ?: "") }
+    }.toMap()
+
+    private val mineCards = MineCards(font)
+    private fun clock(floor: String = "74층", theme: String = "얼음", left: Long = 754_000, paused: Boolean = false) = mineCards.clock(floor, theme, left, 900_000, paused)
+
+    @Test fun mineCardsHoldTheirTextAndStayAboveTheSkillCard() {
+        val names = listOf("알렉스", "가나다라마바사아", "ABCDEFGHIJKLMNOP", "_")
+        for (floor in listOf("지하 1층", "2층", "150층")) for (theme in listOf("돌", "구리 기계소", "창백한 뿌리", "공명 수정동")) for (left in listOf(0L, 900_000L, 5_999_000L))
+            for (name in names) for (away in listOf(null, "공통 층", "150층", "지하 1층")) for (health in listOf(0.0, 0.4, 7.0, 20.0, 1024.0)) {
+                val mate = mineCards.mate("a", name, health, maxOf(20.0, health), away)
+                val drawn = HudScreen(320, 240).draw("mine_status_hud", mine(clock(floor, theme, left, paused = name == "_"), mate, mate, mate))
+                for ((slot, card) in drawn.chunked(4).withIndex()) {
+                    val panel = check(card)
+                    assertEquals(Rectangle(0, 28 + if (slot == 0) 0 else 1 + 20 * slot, MineCards.WIDTH, 19), panel)
+                    val (bar, label, value) = card.drop(1).map { it.ink!! }
+                    assertTrue(label.x + label.width < value.x, "$floor $theme $name $away $health: $label $value")
+                    assertTrue(maxOf(label.y + label.height, value.y + value.height) <= bar.y)
+                    assertEquals(104, bar.x + bar.width); assertTrue(value.x + value.width <= 104)
+                }
+                assertTrue(drawn.mapNotNull { it.ink }.all { it.y + it.height <= 112 })
+            }
+    }
+
+    @Test fun mineHeadsSitInTheirCards() {
+        val mate = mineCards.mate("a", "알렉스", 20.0, 20.0, null)
+        val cards = HudScreen(480, 270).draw("mine_status_hud", mine(clock(), mate, mate, mate)).chunked(4).drop(1)
+        val heads = HudScreen(480, 270).heads("mine_status_hud")
+        assertEquals(listOf("mine_mate1_head", "mine_mate2_head", "mine_mate3_head"), heads.keys.toList())
+        for ((card, head) in cards.zip(heads.values)) {
+            assertTrue(card[0].ink!!.contains(head), "$head")
+            for (part in card.drop(1)) assertTrue(head.x + head.width < part.ink!!.x)
+        }
+    }
+
+    @Test fun mineColoursFollowTheStates() {
+        assertTrue(MineColor.WHITE in clock().value && MineColor.BLUE in clock().bar)
+        assertTrue(MineColor.PINK in clock(left = 600_000).value && MineColor.PINK !in clock(left = 600_001).bar)
+        assertTrue(MineColor.RED in clock(left = 180_000).value && MineColor.PINK in clock(left = 180_001).value)
+        val paused = clock(left = 60_000, paused = true)
+        assertTrue("멈춤" in paused.label && "얼음" !in paused.label && MineColor.BLUE in paused.value)
+        fun mate(health: Double, away: String? = null) = mineCards.mate("a", "알렉스", health, 20.0, away)
+        assertTrue(MineColor.GREEN in mate(8.1).bar && MineColor.RED in mate(8.0).bar)
+        assertTrue(MineColor.GOLD in mate(20.0, "71층").value && "71층" in mate(20.0, "71층").value)
+        assertTrue(mate(0.0).down && "쓰러짐" in mate(0.0, "71층").value)
+    }
+
+    @Test fun onlyTheExpectedMineValueIsRead() {
+        val mate = UUID(0, 2)
+        val state = MineState.of(arrayOf<Any>("74층", "얼음", 5L, 9L, true, mapOf(mate to "71층")))!!
+        assertEquals(mapOf(mate to "71층"), state.mates); assertTrue(state.paused)
+        assertNull(MineState.of(null)); assertNull(MineState.of("74층")); assertNull(MineState.of(arrayOf<Any>("74층", "얼음", 5, 9L, true, mapOf(mate to "71층"))))
+    }
+
     private data class Card(val set: Int, val id: Int, val hud: String, val values: Map<String, String>)
 
     /** Not a check: -Dhud.preview=<folder> writes transparent pictures for tools/hud_preview.py. */
@@ -219,6 +275,13 @@ class HudCardsTest {
         }
         save("3") { draw("system_hud", system("과일이 열리는 특별한 나무입니다!\n한 번 더 부수면 나무가 베어집니다.", warning = true)) }
         save("4") { draw("system_hud", system("이 지역의 동물은 잡을 수 없습니다.", warning = true)) }
+        save("5") {
+            val mates = arrayOf(mineCards.mate("a", "알렉스", 20.0, 20.0, null), mineCards.mate("b", "카이", 7.0, 20.0, null), mineCards.mate("c", "아리", 13.0, 20.0, "71층"))
+            draw("mine_status_hud", mine(clock(), *mates))
+            draw("skill_hud", skill(Triple(SkillType.MINING, 30, at(12, 0.6))))
+        }
+        for ((index, clock) in listOf(clock(left = 598_000), clock(left = 161_000), clock(paused = true), clock("150층", "창백한 뿌리")).withIndex())
+            save("mine-clock-${index + 1}") { draw("mine_status_hud", mine(clock, mineCards.mate("a", "카이", 0.0, 20.0, null))) }
         // Glyphs for tools/UnfoldPreview.java: opening from tick 100, still, closing from tick 200.
         val pictures = LinkedHashMap<BufferedImage, Int>()
         val lines = ArrayList<String>()

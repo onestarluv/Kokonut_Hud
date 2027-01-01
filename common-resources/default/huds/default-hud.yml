@@ -106,6 +106,17 @@ skill_hud:
       pixel:
         x: 0
         y: 112
+# 에고광산: 재화 띠 아래 왼쪽. y 28~108이라 숙련도 카드(112) 위에 들어갑니다. 광산에는 위치 배너가 뜨지 않아 같은 자리를 씁니다.
+mine_status_hud:
+  layouts:
+    1:
+      name: mine_status
+      gui:
+        x: 0
+        y: 0
+      pixel:
+        x: 0
+        y: 28
 # 시스템 메시지: 아래 끝이 화면 바닥 60px 위(액션바 자리)로 고정됩니다. 체력·방어구 칸보다 위입니다.
 system_hud:
   layouts:
