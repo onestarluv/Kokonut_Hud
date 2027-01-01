@@ -7,11 +7,10 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** 숙련도 카드 한 장: 왼쪽에 이름과 레벨, 오른쪽에 얻은 경험치, 아래에 다음 레벨까지의 막대. */
 class SkillCard(private val font: NoticeFont, skill: SkillType, private val gained: Long, progress: SkillProgress) {
-    private val waits = progress.promotionPending()
     private val name = "${skill.label()} Lv.${progress.level()}"
-    private val tint = if (waits) Tint.ORANGE else Tint.ACCENT
+    private val tint = Tint.ACCENT
     private val filled = progress.xpNeed().let { need ->
-        if (waits || need <= 0) CONTENT else (progress.xpInLevel() * CONTENT / need).toInt().coerceIn(0, CONTENT)
+        if (need <= 0) CONTENT else (progress.xpInLevel() * CONTENT / need).toInt().coerceIn(0, CONTENT)
     }
 
     fun panel(unfold: Unfold): String = HudPanel.draw(0, WIDTH, tint, closed = false, centered = false, unfold)
@@ -19,7 +18,7 @@ class SkillCard(private val font: NoticeFont, skill: SkillType, private val gain
 
     /** 막대 오른쪽 끝에 맞춘다. */
     fun gain(unfold: Unfold): String {
-        val text = if (waits) "승급 대기" else "+%,d".format(gained)
+        val text = "+%,d".format(gained)
         val width = font.width(text)
         return HudPanel.place(unfold.text(font.draw(text), tint, WIDTH), width, CONTENT - width, CONTENT)
     }
