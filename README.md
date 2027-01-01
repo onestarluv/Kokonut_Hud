@@ -69,6 +69,18 @@ Core의 `/g 공지`·`/g 경고`를 화면 위쪽 가운데(pixel y 62, 입장 �
 - 플레이스홀더: `[skill_visible]`(1이면 표시), 칸마다 `[skill_panel1]`, `[skill_name1]`, `[skill_gain1]`, `[skill_bar1]`(둘째 칸은 2)
 - 기본 HUD 목록에 추가했습니다. 이미 접속 기록이 있는 플레이어에게 안 보이면 `/hud hud add all skill_hud`.
 
+### 에고광산 층·남은 시간·파티원 (`mine_status_hud`)
+
+에고광산을 탐험하는 동안 재화 띠 아래 왼쪽(pixel y 28~108)에 지금 층·지형·남은 시간 카드와, 광산에 있는 파티원 카드를 세 장까지 표시합니다. 판과 막대 그림은 숙련도 카드의 것을 같이 씁니다.
+
+- 시간 색: 보통은 하늘색 선에 흰 글자, 10분 이하 분홍색, 3분 이하 빨간색. 시간이 멈춘 동안은 지형 대신 하늘색 `멈춤`.
+- 파티원: 16×16 머리, 별명, 체력 숫자와 막대(최대 체력의 40% 이하면 빨간색). 다른 층에 있으면 숫자 자리에 금색으로 그 층, 쓰러지면 회색 `쓰러짐`.
+- 값: Kokonut_Mine의 `MineStatus`가 메타데이터 `kokonut_mine_hud`(층, 지형, 남은 ms, 전체 ms, 멈춤, 파티원 UUID별 층)에 0.25초마다 넣고, `KokonutMineModule`이 카드로 만듭니다. 체력과 별명은 HUD가 직접 읽습니다. 광산 플러그인이 없는 서버에서는 표시되지 않습니다.
+- 플레이어는 Kokonut_UI 설정의 "광산 HUD 표시"로 끌 수 있습니다(`kokonut_ui.mine_hud_off`).
+- 플레이스홀더: `[mine_visible]`, `[mine_clock_panel|label|value|bar]`, `[mine_mate1_panel|label|value|bar|head]`(3까지), `[mine_down]`(쓰러졌으면 1)
+- 머리 크기: `common-resources/default/heads/mine-heads.yml`
+- 기본 HUD 목록에 추가했습니다. 이미 접속 기록이 있는 플레이어에게 안 보이면 `/hud hud add all mine_status_hud`.
+
 ### 영기 축적 게이지 (`fishing_aura_hud`)
 
 영기 축적 인챈트 낚싯대를 손에 들었을 때만 핫바 오른쪽(gui x 50, y 100 / pixel x 95, y −53)에 세로 게이지(13×52)를 표시합니다. 위쪽 기포 아이콘, 아래 홈이 아래에서 위로 찹니다(33단계, 25% 눈금).

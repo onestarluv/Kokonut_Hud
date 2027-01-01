@@ -109,13 +109,14 @@ class HeadRenderer(
             var targetPlayerHead: HudPlayerHead = player.head
             playerPlaceholder?.let {
                 val value = it.value(player)
-                val (follow, head) = getHead(value.toString())
-                follow?.let { player ->
+                val name = value.toString()
+                // Look for the player first: an empty slot must not ask for the skin of nobody.
+                PlayerManagerImpl.getHudPlayer(name)?.let { player ->
                     targetPlayer = player
                 } ?: run {
                     if (cancelIfFollowerNotExists) return@build EMPTY_PIXEL_COMPONENT
                 }
-                targetPlayerHead = head
+                targetPlayerHead = PlayerHeadManager.provideHead(name)
             }
             if (cond(targetPlayer)) {
                 WidthComponent(pixelType.render(targetPlayerHead, colorApply(targetPlayer)), pixel)
@@ -129,9 +130,5 @@ class HeadRenderer(
                     )
             } else EMPTY_PIXEL_COMPONENT
         }
-    }
-
-    private fun getHead(placeholderValue: String): Pair<HudPlayer?, HudPlayerHead> {
-        return PlayerManagerImpl.getHudPlayer(placeholderValue) to PlayerHeadManager.provideHead(placeholderValue)
     }
 }
